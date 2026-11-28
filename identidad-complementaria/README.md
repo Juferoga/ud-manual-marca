@@ -12,8 +12,10 @@ divulgativas. Aquí está en `<canvas>`, animado, sin dependencias.
 | `sabio-glitch.js` | El retrato animado: modos `glitch`, `sutil` y `guia`; reacciona al puntero y a la voz |
 | `fondo-glitch.js` | Fondo de lienzo: retícula, niebla de semitono, bloques, interferencia y el recorrido de Caldas |
 | `microfono.js` | Nivel de la voz (0-1) compartido por todos los efectos; el audio no se graba ni sale del navegador |
+| `hipsometro.js` | El hipsómetro de Caldas: a qué temperatura hierve el agua según la altitud, interactivo |
 | `caldas.js` | Datos: lugares con coordenadas (Popayán 1768, Quito 1802, Santafé 1805) y frases |
 | `retratos/` | Cinco retratos antiguos en dominio público ([créditos](retratos/CREDITOS.md)) |
+| `escenas/` | Observatorio de Bogotá (1886), láminas de la Expedición Botánica y el Virreinato en 1810 ([créditos](escenas/CREDITOS.md)) |
 
 Con `prefers-reduced-motion` todo se dibuja quieto. Solo usa la paleta digital (rojo `#E4032E`, negro y blanco).
 
@@ -30,12 +32,13 @@ Sin instalar nada, desde la CDN de jsDelivr (sirve este repositorio) o desde la 
 </script>
 ```
 
-Con npm (cuando esté publicado: `npm install sabio-glitch`):
+Con npm ([`sabio-glitch`](https://www.npmjs.com/package/sabio-glitch)): `npm install sabio-glitch`
 
 ```js
 import { crearSabio, RETRATOS } from "sabio-glitch";
 import { iniciarFondo } from "sabio-glitch/fondo";
 import { abrirMicrofono } from "sabio-glitch/microfono";
+import { crearHipsometro } from "sabio-glitch/hipsometro";
 ```
 
 Con Vite u otro empaquetador, los retratos no viajan con el código: copie `retratos/` a la carpeta pública y pase
