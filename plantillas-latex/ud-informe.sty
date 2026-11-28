@@ -55,6 +55,10 @@
   \definecolor{udsable}{HTML}{000000}
   \definecolor{udplata}{HTML}{666666}
   \definecolor{udfondo}{HTML}{F5F5F5}
+  % Acentos: rojo digital
+  \colorlet{udacento}{udrojo}
+  \colorlet{udacentoosc}{udrojoosc}
+  \colorlet{udtitulo}{udsable}
 \else
   % --- Tipografía institucional: Times New Roman (cuerpo), Cambria (títulos) ---
   \setmainfont{times.ttf}[Path=\UDfuentes, BoldFont=timesbd.ttf, ItalicFont=timesi.ttf, BoldItalicFont=timesbi.ttf]
@@ -67,10 +71,16 @@
   \definecolor{udazul}{HTML}{1291C0}
   \definecolor{udsable}{HTML}{373435}
   \definecolor{udplata}{HTML}{98999A}
-  \definecolor{udfondo}{HTML}{F6F4EE}
+  \definecolor{udfondo}{HTML}{F2F7FA}
+  % Acentos en azul: el azur del escudo y su sombra (#085C84), que es el azul oscuro del logo MCIC,
+  % para que la portada no choque con el logo del programa.
+  \definecolor{udazulosc}{HTML}{085C84}
+  \colorlet{udacento}{udazul}
+  \colorlet{udacentoosc}{udazulosc}
+  \colorlet{udtitulo}{udazulosc}
 \fi
 
-\hypersetup{colorlinks=true, linkcolor=udrojoosc, citecolor=udrojoosc, urlcolor=udazul}
+\hypersetup{colorlinks=true, linkcolor=udacentoosc, citecolor=udacentoosc, urlcolor=udazul}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
@@ -105,20 +115,20 @@
   \cfoot{\small\thepage}
 \fi
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{udrojo}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{udacento}\leaders\hrule height \headrulewidth\hfill}}
 
-\titleformat{\section}{\cambria\Large\bfseries\color{udsable}}{\color{udrojo}\thesection.}{0.5em}{}
-\titleformat{\subsection}{\cambria\large\bfseries\color{udsable}}{\color{udrojo}\thesubsection.}{0.5em}{}
-\titleformat{\subsubsection}{\cambria\normalsize\bfseries\color{udsable}}{}{0em}{}
-\captionsetup{font=small, labelfont={bf,color=udrojoosc}}
+\titleformat{\section}{\cambria\Large\bfseries\color{udtitulo}}{\color{udacento}\thesection.}{0.5em}{}
+\titleformat{\subsection}{\cambria\large\bfseries\color{udtitulo}}{\color{udacento}\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\cambria\normalsize\bfseries\color{udtitulo}}{}{0em}{}
+\captionsetup{font=small, labelfont={bf,color=udacentoosc}}
 
 \lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, frame=leftline,
-        rulecolor=\color{udrojo}, framerule=1.2pt, xleftmargin=8pt, backgroundcolor=\color{udfondo},
+        rulecolor=\color{udacento}, framerule=1.2pt, xleftmargin=8pt, backgroundcolor=\color{udfondo},
         keywordstyle=\color{udazul}\bfseries, commentstyle=\color{udplata}\itshape, upquote=true}
 
 \tikzset{
   caja/.style={draw=udsable!60, fill=white, rounded corners=2pt, align=center, font=\small, inner sep=5pt},
-  hecho/.style={caja, draw=udrojo, fill=udrojo!8, font=\small\bfseries},
+  hecho/.style={caja, draw=udacento, fill=udacento!8, font=\small\bfseries},
   flecha/.style={-{Latex[length=2mm]}, thick, color=udsable!70},
 }
 
@@ -167,14 +177,14 @@
     \includegraphics[height=2.37cm]{\UDassets LogoMCIC.pdf}% vectorial: general/marca-mcic
     \vspace{1.8cm}
 
-    {\color{udrojo}\rule{\linewidth}{1.2pt}}\\[0.6cm]
-    {\cambria\LARGE\bfseries\color{udsable}\UDtitulo\par}
+    {\color{udacento}\rule{\linewidth}{1.2pt}}\\[0.6cm]
+    {\cambria\LARGE\bfseries\color{udtitulo}\UDtitulo\par}
     \ifx\UDsubtitulo\empty\else
       \vspace{0.35cm}
-      {\cambria\large\color{udsable}\UDsubtitulo\par}
+      {\cambria\large\color{udacento}\UDsubtitulo\par}
     \fi
     \vspace{0.3cm}
-    {\color{udrojo}\rule{\linewidth}{1.2pt}}\\[0.4cm]
+    {\color{udacento}\rule{\linewidth}{1.2pt}}\\[0.4cm]
     {\itshape\UDtipo\par}
 
     \vspace{1.8cm}
@@ -187,7 +197,7 @@
     \end{tabular}
 
     \vfill
-    {\cambria\large\bfseries Universidad Distrital Francisco José de Caldas\par}
+    {\cambria\large\bfseries\color{udtitulo}Universidad Distrital Francisco José de Caldas\par}
     {\normalsize Facultad de Ingeniería -- Bogotá D.C., Colombia\par}
   \end{titlepage}%
 }
