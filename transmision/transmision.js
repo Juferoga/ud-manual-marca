@@ -236,14 +236,25 @@ function presentador() {
 }
 
 function cintillo() {
-  const el = html(`<div class="cintillo"><b>${glitch() ? "● EN VIVO" : "EN VIVO"}</b><div class="pista-c"></div></div>`);
+  const el = html(`<div class="cintillo"><b>${glitch() ? "● EN VIVO" : "EN VIVO"}</b><div class="carril"><div class="pista-c"></div></div></div>`);
   raiz.append(el);
+  const pista = $(".pista-c", el);
   const pintar = () => {
     const ms = String(e.mensajes).split("|").map((x) => x.trim()).filter(Boolean);
-    const una = ms.map((x) => `${x}<span style="display:inline-block;width:14px;height:14px;background:#fff;margin:0 34px;vertical-align:middle"></span>`).join("");
-    $(".pista-c", el).innerHTML = una + una; // dos copias para que el desfile no tenga corte
-    $(".pista-c", el).style.setProperty("--dur", `${Math.max(18, ms.join(" ").length * 0.32)}s`);
+    const copia = `<span class="copia">${ms.map((x) => `<span>${x}</span><span class="sep"></span>`).join("")}</span>`;
+    // Dos copias idénticas: al terminar de pasar la primera, la segunda queda donde empezó y el ciclo no se nota.
+    // Si el texto es corto, se repite hasta llenar el carril.
+    pista.innerHTML = copia;
+    const ancho = pista.firstElementChild.getBoundingClientRect().width / (raiz.getBoundingClientRect().width / 1920 || 1);
+    const veces = Math.max(1, Math.ceil(1920 / Math.max(1, ancho)));
+    pista.innerHTML = copia.repeat(veces * 2);
+    // Desplazamiento exacto de media pista en píxeles y velocidad constante (unos 110 px por segundo).
+    const mitad = ancho * veces;
+    pista.style.setProperty("--desplazamiento", `-${mitad}px`);
+    pista.style.setProperty("--dur", `${(mitad / 110).toFixed(1)}s`);
+    pista.style.animation = "none"; void pista.offsetWidth; pista.style.animation = "";
   };
+  document.fonts?.ready.then(pintar);
   pintar();
   actualizar = pintar;
 }

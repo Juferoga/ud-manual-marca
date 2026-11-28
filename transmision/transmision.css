@@ -79,9 +79,16 @@ canvas.sabio { position: absolute; right: var(--m); top: 150px; width: 680px; he
 
 /* Cintillo */
 .cintillo { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; display: flex; align-items: center; background: var(--rojo); color: #fff; z-index: 6; overflow: hidden; }
-.cintillo b { flex: none; height: 100%; display: grid; place-items: center; padding: 0 28px 0 var(--m); background: #000; font: 800 24px var(--titulo); letter-spacing: 0.08em; }
-.cintillo .pista-c { white-space: nowrap; font: 700 28px var(--titulo); padding-left: 40px; animation: desfile var(--dur, 30s) linear infinite; }
-@keyframes desfile { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cintillo b { flex: none; position: relative; z-index: 2; height: 100%; display: grid; place-items: center; padding: 0 28px 0 var(--m); background: #000; font: 800 24px var(--titulo); letter-spacing: 0.08em; }
+/* El texto desfila dentro de su propio carril, recortado: nunca pasa por encima de la etiqueta. Los bordes del carril
+   se desvanecen para que el texto entre y salga suave. */
+.cintillo .carril { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden; display: flex; align-items: center;
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+  mask: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%); }
+.cintillo .pista-c { flex: none; display: flex; white-space: nowrap; font: 700 28px var(--titulo); will-change: transform; animation: desfile var(--dur, 30s) linear infinite; }
+.cintillo .copia { flex: none; display: flex; align-items: center; }
+.cintillo .sep { display: inline-block; width: 14px; height: 14px; background: #fff; margin: 0 34px; }
+@keyframes desfile { from { transform: translateX(0); } to { transform: translateX(var(--desplazamiento, -50%)); } }
 
 /* Glitch: decodificación y pulsos (los dispara transmision.js). */
 .gt { position: relative; }
