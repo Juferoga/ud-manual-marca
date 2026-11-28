@@ -23,6 +23,16 @@
     button { font: 700 13px Montserrat, sans-serif; border: 0; border-radius: 4px; padding: 9px 10px; cursor: pointer; background: var(--rojo); color: #fff; }
     button.sec { background: #2a2a2a; color: #eee; }
     .estado { font-size: 12px; color: #8a8a8a; margin-top: 4px; }
+    .cola { display: grid; gap: 6px; max-height: 260px; overflow: auto; }
+    .cola div { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: start; background: #1a1a1a; border: 1px solid #2c2c2c; padding: 7px 8px; }
+    .cola div.al-aire { border-color: var(--rojo); }
+    .cola p { margin: 0; font-size: 13px; line-height: 1.35; }
+    .cola small { color: #999; display: block; }
+    .cola button { padding: 5px 8px; font-size: 12px; }
+    .escenas { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+    .escenas button.actual { outline: 2px solid #fff; }
+    kbd { font: 700 11px Montserrat, sans-serif; background: #2a2a2a; border: 1px solid #444; border-bottom-width: 2px; border-radius: 3px; padding: 1px 5px; }
+    .atajos { font-size: 12px; color: #aaa; line-height: 1.9; margin: 0; }
   </style>
 </head>
 <body>
@@ -73,6 +83,35 @@
     <label>Mensajes (uno por línea) <textarea id="mensajes" rows="4"></textarea></label>
     <button id="cintillo">Actualizar cintillo</button>
   </fieldset>
+  <fieldset>
+    <legend>Preguntas del público</legend>
+    <label>Pregunta (pegue desde el chat, Slido, un formulario…) <textarea id="p-texto" rows="3"></textarea></label>
+    <label>Quién pregunta (opcional) <input id="p-autor" /></label>
+    <div class="fila"><button id="p-agregar" class="sec">Agregar a la cola</button><button id="p-ya">Al aire ya</button></div>
+    <div class="cola" id="cola"></div>
+    <button id="p-quitar" class="sec">Quitar la pregunta de pantalla</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>OBS (obs-websocket)</legend>
+    <p class="atajos">En OBS: <i>Herramientas → Ajustes del servidor WebSocket</i>, activar y copiar la contraseña.</p>
+    <div class="fila">
+      <label>Dirección <input id="obs-url" value="ws://127.0.0.1:4455" /></label>
+      <label>Contraseña <input id="obs-clave" type="password" /></label>
+    </div>
+    <button id="obs-conectar">Conectar con OBS</button>
+    <div class="escenas" id="escenas"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Atajos (con este panel enfocado)</legend>
+    <p class="atajos">
+      <kbd>1</kbd>–<kbd>9</kbd> escena de OBS · <kbd>C</kbd> mostrar crédito · <kbd>X</kbd> ocultar crédito<br />
+      <kbd>P</kbd> siguiente pregunta de la cola · <kbd>Q</kbd> quitar pregunta · <kbd>R</kbd> iniciar cuenta regresiva<br />
+      Para atajos con OBS en primer plano: <i>Ajustes → Atajos de teclado</i> de OBS (mostrar u ocultar cada fuente y cambiar de
+      escena); el crédito y la pregunta entran solos cuando su fuente se hace visible.
+    </p>
+  </fieldset>
   <p class="estado" id="estado">Listo.</p>
 
   <script type="module">
@@ -106,6 +145,98 @@
     };
     $("detener").onclick = () => enviar({ cuentaHasta: 0 }, "Cuenta regresiva quitada");
     $("cintillo").onclick = () => enviar({ mensajes: $("mensajes").value.split("\n").map((x) => x.trim()).filter(Boolean).join("|") }, "Cintillo actualizado");
+
+    // ---------- preguntas ----------
+    const COLA = `${CANAL}-cola`;
+    let cola = [];
+    try { cola = JSON.parse(localStorage.getItem(COLA) || "[]"); } catch (e) {}
+    let alAire = -1;
+    const guardarCola = () => localStorage.setItem(COLA, JSON.stringify(cola));
+    function pintarCola() {
+      const c = $("cola");
+      c.innerHTML = "";
+      cola.forEach((p, i) => {
+        const d = document.createElement("div");
+        if (i === alAire) d.className = "al-aire";
+        d.innerHTML = `<p>${p.texto.replace(/</g, "&lt;")}<small>${p.autor ? "— " + p.autor.replace(/</g, "&lt;") : ""}</small></p><button>Mostrar</button><button class="sec">✕</button>`;
+        const [ver, borrar] = d.querySelectorAll("button");
+        ver.onclick = () => mostrarPregunta(i);
+        borrar.onclick = () => { cola.splice(i, 1); if (alAire === i) alAire = -1; else if (alAire > i) alAire--; guardarCola(); pintarCola(); };
+        c.append(d);
+      });
+    }
+    function mostrarPregunta(i) {
+      const p = cola[i];
+      if (!p) return;
+      alAire = i;
+      enviar({ pregunta: { ...p, visible: true, t: Date.now() } }, "Pregunta al aire");
+      pintarCola();
+    }
+    const nuevaPregunta = () => {
+      const texto = $("p-texto").value.trim();
+      if (!texto) return null;
+      cola.push({ texto, autor: $("p-autor").value.trim() });
+      $("p-texto").value = ""; $("p-autor").value = "";
+      guardarCola(); pintarCola();
+      return cola.length - 1;
+    };
+    $("p-agregar").onclick = () => { if (nuevaPregunta() !== null) $("estado").textContent = "Pregunta en la cola"; };
+    $("p-ya").onclick = () => { const i = nuevaPregunta(); if (i !== null) mostrarPregunta(i); };
+    const quitarPregunta = () => { alAire = -1; enviar({ pregunta: { ...(estado.pregunta || {}), visible: false, t: Date.now() } }, "Pregunta quitada"); pintarCola(); };
+    $("p-quitar").onclick = quitarPregunta;
+    pintarCola();
+
+    // ---------- OBS ----------
+    import("./obs.js").then(({ conectarObs }) => {
+      let obs = null, escenas = [];
+      $("obs-url").value = localStorage.getItem(`${CANAL}-obs-url`) || $("obs-url").value;
+      const pintarEscenas = (actual) => {
+        $("escenas").innerHTML = "";
+        escenas.forEach((n, i) => {
+          const b = document.createElement("button");
+          b.className = n === actual ? "actual" : "sec";
+          b.textContent = `${i < 9 ? i + 1 + " · " : ""}${n}`;
+          b.onclick = () => cambiarEscena(i);
+          $("escenas").append(b);
+        });
+      };
+      window.cambiarEscena = async (i) => {
+        if (!obs || !escenas[i]) return;
+        await obs.pedir("SetCurrentProgramScene", { sceneName: escenas[i] });
+        $("estado").textContent = `Escena: ${escenas[i]}`;
+      };
+      $("obs-conectar").onclick = async () => {
+        try {
+          obs?.cerrar();
+          obs = await conectarObs($("obs-url").value, $("obs-clave").value);
+          localStorage.setItem(`${CANAL}-obs-url`, $("obs-url").value);
+          const r = await obs.pedir("GetSceneList");
+          escenas = r.scenes.sort((a, b) => b.sceneIndex - a.sceneIndex).map((s) => s.sceneName); // orden de la lista de OBS
+          pintarEscenas(r.currentProgramSceneName);
+          obs.al("CurrentProgramSceneChanged", (d) => pintarEscenas(d.sceneName));
+          obs.al("SceneListChanged", async () => { const x = await obs.pedir("GetSceneList"); escenas = x.scenes.sort((a, b) => b.sceneIndex - a.sceneIndex).map((s) => s.sceneName); pintarEscenas(x.currentProgramSceneName); });
+          obs.al("cerrado", () => { $("estado").textContent = "OBS desconectado"; $("obs-conectar").textContent = "Conectar con OBS"; });
+          $("obs-conectar").textContent = "Conectado ✓ (reconectar)";
+          $("estado").textContent = `OBS conectado: ${escenas.length} escenas`;
+        } catch (err) {
+          $("estado").textContent = err.message;
+        }
+      };
+    });
+
+    // ---------- atajos ----------
+    document.addEventListener("keydown", (e) => {
+      if (e.target.matches("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (/^[1-9]$/.test(k)) window.cambiarEscena?.(+k - 1);
+      else if (k === "c") $("mostrar").click();
+      else if (k === "x") $("ocultar").click();
+      else if (k === "p") mostrarPregunta(alAire + 1 < cola.length ? alAire + 1 : 0);
+      else if (k === "q") quitarPregunta();
+      else if (k === "r") $("iniciar").click();
+      else return;
+      e.preventDefault();
+    });
   </script>
 </body>
 </html>

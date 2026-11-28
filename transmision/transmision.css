@@ -90,6 +90,17 @@ canvas.sabio { position: absolute; right: var(--m); top: 150px; width: 680px; he
 .cintillo .sep { display: inline-block; width: 14px; height: 14px; background: #fff; margin: 0 34px; }
 @keyframes desfile { from { transform: translateX(0); } to { transform: translateX(var(--desplazamiento, -50%)); } }
 
+/* Pregunta del público: tarjeta abajo, a lo ancho entre márgenes de 70 px. */
+.pregunta { position: absolute; left: var(--m); right: var(--m); bottom: var(--m); z-index: 6; opacity: 0;
+  background: var(--panel-p, #fff); color: var(--tinta-p, #000); border-left: 12px solid var(--rojo); padding: 26px 40px 30px; }
+.escena[data-estilo="glitch"] .pregunta { --panel-p: #0b0b0b; --tinta-p: #fff; outline: 1px solid #333; }
+.pregunta.visible { animation: aparece 0.9s ease-out both; }
+.pregunta-etq { display: flex; align-items: center; gap: 12px; font: 800 22px var(--titulo); letter-spacing: 0.12em; color: var(--rojo); }
+.pregunta-etq i { width: 14px; height: 14px; background: var(--rojo); display: block; }
+.pregunta-texto { font: 800 48px/1.18 var(--titulo); margin: 14px 0 0; max-width: 1640px; }
+.pregunta-autor { font: 600 28px var(--titulo); margin: 14px 0 0; color: var(--rojo); }
+.pregunta-autor:empty { display: none; }
+
 /* Glitch: decodificación y pulsos (los dispara transmision.js). */
 .gt { position: relative; }
 .gt.pulso::before, .gt.pulso::after { content: attr(data-texto); position: absolute; inset: 0; pointer-events: none; }
@@ -101,6 +112,6 @@ canvas.sabio { position: absolute; right: var(--m); top: 150px; width: 680px; he
 .meta i { width: 12px; height: 12px; background: var(--rojo); display: block; }
 
 @media (prefers-reduced-motion: reduce) {
-  .credito.visible, .gt.pulso::before, .gt.pulso::after, .en-vivo i, .cintillo .pista-c { animation: none; }
-  .credito.visible { opacity: 1; }
+  .credito.visible, .pregunta.visible, .gt.pulso::before, .gt.pulso::after, .en-vivo i, .cintillo .pista-c { animation: none; }
+  .credito.visible, .pregunta.visible { opacity: 1; }
 }

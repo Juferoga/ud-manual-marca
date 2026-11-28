@@ -134,6 +134,12 @@
         <aside class="nota">El retrato se «sincroniza» al llegar y luego tiene interferencias. Al salir del marco queda quieto.</aside>
       </section>
 
+      <!-- Hipsómetro de Caldas: data-modulo="hipsometro". Cada paso lleva el marcador a un lugar de data-lugares. -->
+      <section class="frame" id="hipsometro" data-x="9750" data-y="1600" data-cap="1" data-titulo="Hipsómetro" data-modulo="hipsometro">
+        <canvas class="hipsometro" data-lugares="popayan,quito,chimborazo" style="position:absolute;left:0;right:0;top:96px;bottom:56px;width:100%;height:calc(100% - 152px);z-index:0"></canvas>
+        <aside class="nota">Santafé al llegar; → lleva el marcador a Popayán, Quito y la cumbre del Chimborazo. También se puede arrastrar.</aside>
+      </section>
+
       <!-- ============================== 2 · DESARROLLO ============================== -->
       <section class="frame capitulo" id="c2" data-x="1950" data-y="3600" data-cap="2" data-titulo="Desarrollo">
         <div class="frame-in">
@@ -237,6 +243,7 @@
       <button data-accion="voz" title="Reaccionar a la voz (M)" class="boton-voz">🎙 voz</button>
       <button data-accion="tema" title="Tema (T)">◐</button>
       <button data-accion="pantalla" title="Pantalla completa (F)">⛶</button>
+      <button data-accion="pdf" title="Exportar a PDF (P)">⤓ PDF</button>
       <button data-accion="ayuda" title="Ayuda (?)">?</button>
     </div>
   </header>
@@ -256,7 +263,7 @@
         <li><kbd>O</kbd>: vista general · clic en un marco para ir</li>
         <li><kbd>N</kbd>: notas · <kbd>T</kbd>: tema claro/oscuro · <kbd>F</kbd>: pantalla completa</li>
         <li><kbd>M</kbd>: los retratos y el fondo reaccionan a la voz (micrófono)</li>
-        <li><kbd>G</kbd>: abrir el guion en otra ventana</li>
+        <li><kbd>G</kbd>: abrir el guion en otra ventana · <kbd>P</kbd>: exportar a PDF</li>
         <li><kbd>1</kbd> <kbd>2</kbd>…: ir a cada capítulo</li>
       </ul>
       <button data-accion="ayuda">Entendido</button>

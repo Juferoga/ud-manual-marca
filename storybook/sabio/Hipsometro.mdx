@@ -1,0 +1,26 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Identidad complementaria/Hipsómetro" />
+
+# El hipsómetro de Caldas
+
+Caldas notó que el agua hierve a menos temperatura cuanto más alto se está, y propuso medir la altitud con esa
+temperatura (hipsometría). Aquí se ve: arrastre el punto por el perfil de los Andes y mire la olla, el termómetro y la
+lectura. En Santafé (2.640 m) el agua hierve a 91,2 °C; en la cumbre del Chimborazo, a unos 79 °C.
+
+<iframe src="hipsometro/index.html?estilo=glitch&lugar=santafe" title="Hipsómetro de Caldas" style={{ width: "100%", aspectRatio: "16 / 9", border: 0, borderRadius: 8 }} />
+
+Estilos: [glitch](hipsometro/index.html?estilo=glitch) ·
+[glitch claro](hipsometro/index.html?estilo=glitch-claro) ·
+[serio](hipsometro/index.html?estilo=serio) ·
+[recorrido automático](hipsometro/index.html?estilo=glitch&recorrido=1) (para pantallas y OBS).
+
+**Física.** Presión con la fórmula barométrica estándar, `P = 101,325 · (1 − 2,25577·10⁻⁵ · h)^5,25588` kPa, y temperatura
+de ebullición del agua con la ecuación de Antoine (`A = 8,07131`, `B = 1730,63`, `C = 233,426`, en mmHg y °C). El perfil
+es esquemático: las altitudes de los lugares son reales, las distancias horizontales no.
+
+```js
+import { crearHipsometro } from "https://juferoga.github.io/ud-manual-marca/identidad-complementaria/hipsometro.js";
+const h = crearHipsometro(canvas, { estilo: "glitch", recorrido: true });
+h.ir("quito"); h.ir(3200);
+```

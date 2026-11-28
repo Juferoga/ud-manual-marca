@@ -73,8 +73,10 @@
       ["credito", "Crédito", "Superpuesta: nombre y cargo en el tercio inferior.", "&nombre=Nombre%20Apellido&cargo=Cargo%20o%20rol"],
       ["presentador", "Presentador", "Superpuesta con huecos para la pantalla y la cámara.", "&nombre=Nombre%20Apellido&cargo=Ponente"],
       ["cintillo", "Cintillo", "Superpuesta: mensajes que desfilan abajo.", ""],
+      ["pregunta", "Pregunta del público", "Superpuesta: la pregunta que se pone al aire desde el panel.", "&texto=%C2%BFC%C3%B3mo%20med%C3%ADa%20Caldas%20la%20altitud%20sin%20bar%C3%B3metro%3F&autor=Estudiante"],
     ];
     const base = new URL("escena.html", location.href).href;
+    const hips = new URL("../hipsometro/index.html", location.href).href;
     const rejilla = document.getElementById("rejilla");
     function pintar() {
       const estilo = document.getElementById("estilo").value, titulo = encodeURIComponent(document.getElementById("titulo").value);
@@ -88,6 +90,14 @@
         t.querySelector("button").onclick = (e) => { navigator.clipboard.writeText(url); e.target.textContent = "Copiada ✓"; setTimeout(() => (e.target.textContent = "Copiar URL"), 1500); };
         rejilla.append(t);
       }
+      // Hipsómetro de Caldas como escena completa.
+      const t = document.createElement("div");
+      t.className = "tarjeta";
+      const urlH = `${hips}?estilo=${estilo}&recorrido=1`;
+      t.innerHTML = `<div class="vista"><iframe src="${urlH}" loading="lazy" title="Hipsómetro"></iframe></div>
+        <div class="info"><b>Hipsómetro de Caldas</b><p>Escena completa: a qué temperatura hierve el agua según la altitud.</p><code>${urlH}</code><button>Copiar URL</button></div>`;
+      t.querySelector("button").onclick = (e) => { navigator.clipboard.writeText(urlH); e.target.textContent = "Copiada ✓"; setTimeout(() => (e.target.textContent = "Copiar URL"), 1500); };
+      rejilla.append(t);
       escalar();
     }
     function escalar() {

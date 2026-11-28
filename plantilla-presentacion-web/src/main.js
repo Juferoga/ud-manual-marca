@@ -10,6 +10,7 @@ import { iniciarFondo } from "./fondo.js";
 import { iniciarFondo as iniciarFondoGlitch } from "./sabio/fondo-glitch.js";
 import { modulos } from "./modulos.js";
 import datos from "./datos.json";
+import { imprimir, prepararImpresion } from "./imprimir.js";
 
 // ---------- cifras desde datos.json ----------
 // data-dato="muestra.registros" (con data-fmt opcional) se vuelve un contador que sube al llegar al marco.
@@ -44,7 +45,8 @@ const frames = [...document.querySelectorAll(".frame")].map((el) => {
     r: +(el.dataset.r || 0),
     cap: Math.min(ULTIMO, +(el.dataset.cap || 0)),
     titulo: el.dataset.titulo || el.id,
-    pasos: Math.max(0, ...[...el.querySelectorAll("[data-paso]")].map((p) => +p.dataset.paso), modulo?.pasos || 0),
+    // pasos del módulo: un número o una función del marco (por ejemplo, según sus data-*)
+    pasos: Math.max(0, ...[...el.querySelectorAll("[data-paso]")].map((p) => +p.dataset.paso), (typeof modulo?.pasos === "function" ? modulo.pasos(el) : modulo?.pasos) || 0),
     modulo,
   };
 });
@@ -348,6 +350,7 @@ document.addEventListener("click", (e) => {
     if (a === "tema") alternarTema();
     if (a === "ayuda") alternar("ayuda");
     if (a === "pantalla") pantallaCompleta();
+    if (a === "pdf") imprimir();
     return;
   }
   const frame = e.target.closest(".frame");
@@ -369,6 +372,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "End") ir(frames.length - 1);
   else if (/^[1-9]$/.test(k) && +k < ULTIMO) ir(frames.findIndex((f) => f.cap === +k));
   else if (k === "g" || k === "G") window.open("guion.html", "guion");
+  else if (k === "p" || k === "P") imprimir();
 });
 
 // Rueda o trackpad: un gesto = un paso.
@@ -429,6 +433,8 @@ const inicio = Math.max(0, porId(location.hash.slice(1)));
 Object.assign(cam, encuadreGeneral());
 aplicar();
 setTimeout(() => ir(inicio), reducido ? 0 : 400);
+// ?pdf: versión imprimible al cargar (para exportar con Chrome sin interfaz, ver src/imprimir.js).
+if (new URLSearchParams(location.search).has("pdf")) setTimeout(prepararImpresion, 2500);
 
 // Desde la consola: presentacion.ir("cifras"), presentacion.ir("pasos", 2).
 window.presentacion = { ir: (id, n = 0) => ir(porId(id), { pasoInicial: n }), siguiente, anterior, general: entrarGeneral, marcos: frames.map((f) => f.id), fondo };

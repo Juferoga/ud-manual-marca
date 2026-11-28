@@ -27,7 +27,15 @@ export const RETRATOS = {
   rodriguez: { archivo: "caldas-grabado-rodriguez.jpg", cx: 0.5, cy: 0.43, alto: 0.62, ojos: 0.31, titulo: "Grabado de Rodríguez, 1881-1887" },
   sabio: { archivo: "sabio-caldas.jpg", cx: 0.54, cy: 0.3, alto: 0.56, ojos: 0.165, titulo: "El Sabio Caldas" },
   urdaneta: { archivo: "caldas-marcha-al-suplicio-urdaneta-1880.jpg", cx: 0.44, cy: 0.33, alto: 0.3, ojos: 0.25, papel: 0.9, titulo: "Alberto Urdaneta, Caldas marcha al suplicio, 1880" },
+  // Escenas de su vida (carpeta escenas/, ver escenas/CREDITOS.md). «ojos» marca dónde va el marco rojo.
+  observatorio: { archivo: "../escenas/observatorio-1886.jpg", cx: 0.55, cy: 0.42, alto: 0.78, ojos: 0.3, papel: 0.72, titulo: "Observatorio Astronómico de Bogotá, 1886 (Julio Racines)" },
+  mutisia: { archivo: "../escenas/mutisia-clematis-rizo.jpg", cx: 0.52, cy: 0.57, alto: 0.42, ojos: 0.5, titulo: "Mutisia clematis, Salvador Rizo, Real Expedición Botánica" },
+  quararibea: { archivo: "../escenas/quararibea-turbinata.jpg", cx: 0.55, cy: 0.42, alto: 0.78, ojos: 0.28, titulo: "Quararibea turbinata, Real Expedición Botánica" },
+  virreinato: { archivo: "../escenas/virreinato-santafe-1810.jpg", cx: 0.42, cy: 0.5, alto: 0.55, ojos: 0.42, papel: 0.75, titulo: "Virreinato de Santafé en 1810 (Codazzi, 1890)" },
 };
+
+/** Claves de las escenas (lo que no es un retrato de Caldas). */
+export const ESCENAS = ["observatorio", "mutisia", "quararibea", "virreinato"];
 
 
 const POR_DEFECTO = {
@@ -173,9 +181,9 @@ export async function crearSabio(canvas, opciones = {}) {
 
   function preparar() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const r = canvas.getBoundingClientRect();
-    W = Math.round((r.width || canvas.width) * dpr);
-    H = Math.round((r.height || canvas.height) * dpr);
+    // Tamaño de diseño (clientWidth no cambia con el zoom de la cámara de la presentación).
+    W = Math.round((canvas.clientWidth || canvas.width) * dpr);
+    H = Math.round((canvas.clientHeight || canvas.height) * dpr);
     canvas.width = W; canvas.height = H;
     cols = o.celdas;
     celda = W / cols;

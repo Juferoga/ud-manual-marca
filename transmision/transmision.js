@@ -2,7 +2,7 @@
 //
 //   escena.html?escena=inicio&estilo=glitch&titulo=...&cuenta=5
 //
-// escena:  inicio · pausa · cierre (completas)  |  marco · credito · presentador · cintillo (superpuestas)
+// escena:  inicio · pausa · cierre (completas)  |  marco · credito · presentador · cintillo · pregunta (superpuestas)
 // estilo:  serio · glitch · glitch-claro
 // otros:   titulo, subtitulo, antetitulo, pie, nombre, cargo, color (crédito), mensajes (cintillo, separados por |),
 //          cuenta (minutos) u hora (HH:MM), retrato, marca (marcacion | estandar), envivo (0 para ocultar)
@@ -35,6 +35,7 @@ const POR_DEFECTO = {
   cargo: "Cargo o rol",
   color: "#E4032E",
   mensajes: "Bienvenidos a la transmisión|Síganos en las redes de la Universidad|www.udistrital.edu.co",
+  pregunta: null,
   retrato: "espinosa",
   marca: "marcacion",
   envivo: "1",
@@ -263,8 +264,37 @@ function cintillo() {
   actualizar = pintar;
 }
 
+// Pregunta del público: tarjeta en la parte inferior; el panel de control la cambia, la muestra y la quita.
+// Entrada progresiva y salida sin animación, como los créditos.
+function pregunta() {
+  const el = html(`<div class="pregunta">
+      <div class="pregunta-etq"><i></i>PREGUNTA DEL PÚBLICO</div>
+      <p class="pregunta-texto"></p>
+      <p class="pregunta-autor"></p>
+    </div>`);
+  raiz.append(el);
+  const pintar = () => {
+    const p = e.pregunta || { texto: q.get("texto") || "", autor: q.get("autor") || "", visible: !!q.get("texto") };
+    $(".pregunta-texto", el).textContent = p.texto || "";
+    $(".pregunta-texto", el).dataset.texto = p.texto || "";
+    $(".pregunta-autor", el).textContent = p.autor ? `— ${p.autor}` : "";
+    // El tamaño de la letra baja con preguntas largas para que siempre quepan en tres líneas o menos.
+    const n = (p.texto || "").length;
+    $(".pregunta-texto", el).style.fontSize = `${n > 180 ? 34 : n > 110 ? 40 : 48}px`;
+    el.classList.remove("visible");
+    if (!p.visible || !p.texto) return;
+    void el.offsetWidth;
+    el.classList.add("visible");
+    decodificar($(".pregunta-texto", el), 700);
+  };
+  pintar();
+  // Si la fuente se hace visible en OBS (atajo nativo u ojo), muestra la pregunta actual.
+  entrar = () => { if (e.pregunta?.texto) e.pregunta = { ...e.pregunta, visible: true }; pintar(); };
+  actualizar = pintar;
+}
+
 let entrar = () => {}, actualizar = () => {};
-({ inicio: () => completa("inicio"), pausa: () => completa("pausa"), cierre, marco: marcoEnVivo, credito, presentador, cintillo }[escena] || (() => completa("inicio")))();
+({ inicio: () => completa("inicio"), pausa: () => completa("pausa"), cierre, marco: marcoEnVivo, credito, presentador, cintillo, pregunta }[escena] || (() => completa("inicio")))();
 
 // ---------- en vivo: control.html y OBS ----------
 function recibir(nuevo) {

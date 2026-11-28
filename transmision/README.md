@@ -13,6 +13,8 @@ copiar: [`index.html`](index.html) (publicado en https://juferoga.github.io/ud-m
 | `credito` | superpuesta | Nombre y cargo en el tercio inferior |
 | `presentador` | superpuesta | Huecos transparentes para la pantalla y la cámara, con el título abajo |
 | `cintillo` | superpuesta | Mensajes que desfilan abajo |
+| `pregunta` | superpuesta | Pregunta del público en una tarjeta abajo (se maneja desde el panel) |
+| [`../hipsometro/`](../hipsometro/index.html) | completa | El hipsómetro de Caldas (`?estilo=glitch&recorrido=1`): para charlas de divulgación |
 
 URL: `escena.html?escena=inicio&estilo=glitch&titulo=...`. Otros parámetros: `antetitulo`, `subtitulo`, `pie`,
 `nombre`, `cargo`, `color` (recuadro del nombre: `%23E4032E`, `%23000000`, `%231291C0`, `%2300A859`, `%237F0087`,
@@ -33,7 +35,13 @@ URL: `escena.html?escena=inicio&estilo=glitch&titulo=...`. Otros parámetros: `a
    [`control.html`](control.html). Desde ahí se cambian en vivo el crédito (mostrar u ocultar), los títulos, la cuenta
    regresiva, el cintillo y el estilo de todas las escenas.
 4. El crédito entra cada vez que la fuente se hace visible (el ojo de OBS) o con **Mostrar** en el panel, y sale sin
-   animación, como pide la guía.
+   animación, como pide la guía. La pregunta del público funciona igual: se pegan en la cola del panel y se pasan una a
+   una.
+5. **Control de OBS desde el panel**: en OBS, *Herramientas → Ajustes del servidor WebSocket* (OBS 28 o posterior),
+   activar el servidor y copiar la contraseña; en el panel, **Conectar con OBS**. Aparecen las escenas como botones.
+6. **Atajos** (con el panel enfocado): `1`–`9` escena de OBS, `C` mostrar crédito, `X` ocultarlo, `P` siguiente pregunta,
+   `Q` quitarla, `R` iniciar la cuenta regresiva. Con OBS en primer plano: *Ajustes → Atajos de teclado* de OBS para
+   mostrar u ocultar cada fuente y cambiar de escena; el crédito y la pregunta entran solos al hacerse visibles.
 
 El panel habla con las escenas por `BroadcastChannel` y `localStorage` del mismo sitio. En OBS los docks y las fuentes
 de navegador comparten el navegador interno, así que debería funcionar directo; si en su versión de OBS no llega, los

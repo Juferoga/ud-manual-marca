@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "sincronizar": "cp ../identidad-complementaria/sabio-glitch.js ../identidad-complementaria/fondo-glitch.js ../identidad-complementaria/caldas.js ../identidad-complementaria/microfono.js src/sabio/"
+    "sincronizar": "cp ../identidad-complementaria/sabio-glitch.js ../identidad-complementaria/fondo-glitch.js ../identidad-complementaria/caldas.js ../identidad-complementaria/microfono.js ../identidad-complementaria/hipsometro.js src/sabio/ && mkdir -p public/img/escenas && cp ../identidad-complementaria/escenas/*.jpg public/img/escenas/"
   },
   "devDependencies": {
     "vite": "^6.4.6"

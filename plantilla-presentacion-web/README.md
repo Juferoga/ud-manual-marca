@@ -35,8 +35,10 @@ recorrido. `glitch.html` es `data-marca="digital"` más `data-estilo="glitch"`, 
   con coordenadas reales) y cortes horizontales que se intensifican mientras la cámara vuela.
 - **Voz** (botón «🎙 voz» o tecla `M`): los retratos y el fondo reaccionan al micrófono; los picos de voz disparan
   ráfagas. El audio no se graba ni sale del navegador.
-- `src/sabio/` son copias de `../identidad-complementaria/` (Sabio, fondo, micrófono y datos): `npm run sincronizar`
-  las actualiza.
+- `src/sabio/` son copias de `../identidad-complementaria/` (Sabio, fondo, micrófono, datos e hipsómetro) y
+  `public/img/escenas/` las escenas: `npm run sincronizar` las actualiza.
+- Marco `#hipsometro` (`data-modulo="hipsometro"`): el hipsómetro de Caldas; cada paso lleva el marcador a un lugar de
+  `data-lugares` y se puede arrastrar.
 
 `src/main.js` solo emite dos eventos para esto (`presentacion:marco` y `presentacion:paso`); la plantilla normal no
 cambia. Arranca en tema oscuro (marcos negros, retratos en trama blanca); con ◐ o la tecla `T` pasa al tema claro
@@ -134,6 +136,17 @@ Diseños disponibles (todos están en el ejemplo):
 - **Paso a paso**: `.proceso` con una caja por paso y flechas rojas entre ellas.
 - **Cierre** `class="frame cierre"`: `.cierre-caja` con «Gracias / Preguntas y discusión» y `.cierre-fuentes`
   para créditos.
+
+## Exportar a PDF
+
+Botón «⤓ PDF» o tecla `P`: una página de 1600 × 900 por marco, con todos los pasos a la vista, los retratos y el
+hipsómetro como imagen. En el diálogo de impresión: destino «Guardar como PDF», márgenes «Ninguno» y gráficos de fondo
+activados. Desde la terminal (con `npm run preview` corriendo):
+
+```bash
+chrome --headless --no-pdf-header-footer --virtual-time-budget=15000 \
+  --print-to-pdf=presentacion.pdf "http://localhost:4173/index.html?pdf"
+```
 
 ## Pasos
 

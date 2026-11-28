@@ -17,6 +17,7 @@ export default {
     { from: "../marca-digital", to: "/marca-digital" },
     { from: "../piezas", to: "/piezas" },
     { from: "../transmision", to: "/transmision" },
+    { from: "../hipsometro", to: "/hipsometro" },
   ],
   core: { disableTelemetry: true },
 };

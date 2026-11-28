@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>El hipsómetro de Caldas · Manual de marca UD</title>
+  <link rel="icon" href="../marca-digital/svg/ud-color.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Pantalla completa; también sirve como fuente de navegador en OBS (1920 × 1080).
+       Parámetros: ?estilo=glitch|glitch-claro|serio&recorrido=1&lugar=santafe|popayan|quito|chimborazo|mar -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #0a0a0a; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .marca { position: fixed; right: 3.5vw; top: 3vh; height: 6vh; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="h" aria-label="Hipsómetro de Caldas: arrastre el punto rojo por el perfil para ver a qué temperatura hierve el agua"></canvas>
+  <img class="marca" id="marca" alt="UD Facultad de Ingeniería" />
+  <script type="module">
+    import { crearHipsometro } from "../identidad-complementaria/hipsometro.js";
+    const q = new URLSearchParams(location.search);
+    const estilo = q.get("estilo") || "glitch";
+    document.body.style.background = { glitch: "#0a0a0a", "glitch-claro": "#fff", serio: "#E4032E" }[estilo];
+    document.getElementById("marca").src = `../marca-digital/svg/ud-ingenieria-${estilo === "glitch-claro" ? "color" : "negativo"}.svg`;
+    const h = crearHipsometro(document.getElementById("h"), { estilo, recorrido: q.get("recorrido") === "1" });
+    if (q.get("lugar")) h.ir(q.get("lugar"));
+    if (q.get("altitud")) h.ir(+q.get("altitud"));
+  </script>
+</body>
+</html>

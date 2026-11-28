@@ -5,13 +5,14 @@
 //   entrar(el, paso)  cuando la cámara llega al marco
 //   paso(el, n)       en cada paso del marco (n = 0, 1, 2...)
 //   salir(el)         cuando la cámara se va a otro marco
-//   pasos             número de pasos extra que aporta el módulo (se suma a los data-paso del HTML)
+//   pasos             pasos extra que aporta el módulo: un número o una función (el) => número
 //
 // Los gráficos y escenas 3D de un proyecto real van aquí o en archivos aparte que se registran en este objeto
 // (en el proyecto de origen: src/graficos.js y src/tres.js). Ejemplo mínimo: barras que crecen al entrar y se
 // resaltan una por paso.
 import gsap from "gsap";
 import { crearSabio, RETRATOS } from "./sabio/sabio-glitch.js";
+import { crearHipsometro } from "./sabio/hipsometro.js";
 
 const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -61,4 +62,21 @@ const sabio = {
   async salir(el) { (await el._sabio)?.dibujar(4000); },
 };
 
-export const modulos = { barras, sabio };
+// Hipsómetro de Caldas (copia de ../identidad-complementaria/hipsometro.js): el marco lleva
+// <canvas class="hipsometro" data-estilo="glitch"> y, al llegar, el marcador recorre Popayán, Quito y Santafé; cada
+// paso del marco lo lleva al lugar de data-lugares (separados por comas). Se puede arrastrar.
+const hipsometro = {
+  montar(el) {
+    const c = el.querySelector("canvas.hipsometro");
+    if (!c) return;
+    const estilo = c.dataset.estilo || (document.documentElement.dataset.estilo === "glitch" ? (document.documentElement.dataset.theme === "light" ? "glitch-claro" : "glitch") : "glitch-claro");
+    el._hips = crearHipsometro(c, { estilo });
+    el._lugares = (c.dataset.lugares || "").split(",").map((s) => s.trim()).filter(Boolean);
+  },
+  pasos: (el) => (el.querySelector("canvas.hipsometro")?.dataset.lugares || "").split(",").filter((s) => s.trim()).length,
+  entrar(el, paso) { this.paso(el, paso); },
+  paso(el, n) { el._hips?.ir(el._lugares[n - 1] || "santafe"); },
+  salir() {},
+};
+
+export const modulos = { barras, sabio, hipsometro };
