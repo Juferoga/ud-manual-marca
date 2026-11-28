@@ -22,6 +22,8 @@ digital 2026*, con kit vectorial, plantillas LaTeX y de presentación web, y un 
 | `fuentes/` | Montserrat y Lato (OFL). Cambria, Times New Roman y Engravers no se publican |
 | `storybook/`, `.storybook/` | Documentación interactiva |
 
+Para trabajar en el repositorio (personas o agentes): [`AGENTS.md`](AGENTS.md). Historia: [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Usarlo desde otro proyecto
 
 Como submódulo (así lo usa el repositorio de la maestría, en `.UniversidadDistrital-manual-marca/`):
