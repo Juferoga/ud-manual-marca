@@ -11,6 +11,8 @@ npm `sabio-glitch` (carpeta `identidad-complementaria/`) se indican con su etiqu
 - Publicación automática de `sabio-glitch` en npm con Trusted Publishing al subir una etiqueta `sabio-glitch-v*`
   (`.github/workflows/npm.yml`), sin tokens ni 2FA en el flujo.
 - `AGENTS.md` (guía para agentes y personas: mapa, comandos, reglas de marca, convenciones, trampas) y este changelog.
+- Licencia **GPL-2.0** para el código y el contenido propio (`LICENSE`); el material de la Universidad, las fuentes
+  (OFL) y las imágenes (dominio público) conservan la suya.
 
 ## 2026-11-28
 

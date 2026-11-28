@@ -49,8 +49,22 @@ npm run storybook                                                  # http://loca
 
 Cada push a `main` lo publica en GitHub Pages (`.github/workflows/pages.yml`).
 
+## Licencia
+
+El código y el contenido propio de este repositorio (plantillas, Storybook, `sabio-glitch`, generador de piezas,
+escenas de transmisión, herramientas y documentación) se publican bajo la
+[GNU General Public License, versión 2](LICENSE) (GPL-2.0-only).
+
+No cubre, porque no es nuestro:
+
+- **Material de la Universidad Distrital**: el escudo, la marca U. Distrital (también el kit calcado de
+  `marca-digital/`), la guía de imagen digital 2026, el Manual de Imagen Institucional, `UD LOGOS/`, `Membretes/` y las
+  plantillas de Office. Su uso se rige por las normas de la Universidad.
+- **Fuentes** Montserrat y Lato: SIL Open Font License (`fuentes/OFL-*.txt`).
+- **Retratos y escenas** de Caldas y la Expedición Botánica: dominio público (`identidad-complementaria/*/CREDITOS.md`).
+
 ## Aviso
 
-Repositorio personal de apoyo, no un canal oficial de la Universidad. Los símbolos, la marca, los manuales y las
-plantillas oficiales son de la Universidad Distrital. La marca U. Distrital del kit está calcada de la guía, que la
-trae solo como imagen: para piezas de gran formato, el archivo original lo entrega el Grupo de Comunicaciones.
+Repositorio personal de apoyo, no un canal oficial de la Universidad. La marca U. Distrital del kit está calcada de
+la guía, que la trae solo como imagen: para piezas de gran formato, el archivo original lo entrega el Grupo de
+Comunicaciones.

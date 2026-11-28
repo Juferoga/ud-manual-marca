@@ -69,6 +69,9 @@ python3 -m http.server                            # servir piezas/, transmision/
 - Fuentes de Microsoft y Bitstream (Cambria, Times, Engravers) **no se suben** (están en `.gitignore`); Montserrat y Lato
   sí (OFL).
 - No publicar datos personales (correos, rutas locales, nombres de terceros) en el repo: es público.
+- Licencia: GPL-2.0 para lo propio (`LICENSE`); el material de la Universidad, las fuentes (OFL) y las imágenes (dominio
+  público) conservan la suya (ver la sección «Licencia» del README).
+- Este archivo es la única guía para agentes: no crear `CLAUDE.md` ni equivalentes; todo va aquí.
 
 ## Trampas conocidas
 

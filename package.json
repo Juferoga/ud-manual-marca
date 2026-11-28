@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Manual de marca de la Universidad Distrital (escudo y marca U. Distrital 2026) con Storybook",
+  "license": "GPL-2.0-only",
   "scripts": {
     "prestorybook": "node storybook/preparar.mjs",
     "storybook": "storybook dev -p 6006",

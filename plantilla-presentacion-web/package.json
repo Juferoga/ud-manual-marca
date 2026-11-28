@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Plantilla de presentación web tipo Prezi con la imagen institucional de la Universidad Distrital",
+  "license": "GPL-2.0-only",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
