@@ -177,6 +177,11 @@ registra. El motor llama, si existen, `montar(el)`, `entrar(el, paso)`, `paso(el
 paso. En el proyecto de origen hay gráficos en SVG (`src/graficos.js`) y escenas con three.js
 (`src/tres.js`); three.js no viene en la plantilla: se agrega con `npm install three` solo si hace falta.
 
+El módulo `sabio` dibuja la identidad complementaria del Sabio Caldas animada (copia de
+`../identidad-complementaria/sabio-glitch.js`, con tres retratos en `public/img/sabio/`): el marco lleva
+`data-modulo="sabio"` y un `<canvas class="sabio" data-retrato="espinosa" data-modo="glitch">`. Se sincroniza al
+llegar y queda quieto al salir. Ver el marco `#sabio` del ejemplo.
+
 Los `.lienzo` (canvas interactivos) no reciben la rueda del ratón ni los gestos táctiles de navegación.
 
 ## Reglas de marca

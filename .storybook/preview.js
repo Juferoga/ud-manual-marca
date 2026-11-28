@@ -8,7 +8,7 @@ export default {
     backgrounds: { disable: true },
     options: {
       storySort: {
-        order: ["Inicio", "Cuál usar", "Marca U. Distrital", "Escudo", "Fundamentos", "Aplicaciones", "Audiovisual", "Plantillas"],
+        order: ["Inicio", "Cuál usar", "Marca U. Distrital", "Escudo", "Identidad complementaria", "Fundamentos", "Aplicaciones", "Audiovisual", "Plantillas"],
       },
     },
   },

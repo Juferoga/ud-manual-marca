@@ -116,6 +116,13 @@ sin líneas divisorias.
 - Márgenes de al menos 70 px; créditos (nombre en recuadro de color, cargo en recuadro blanco con texto negro) y
   subtítulos (blancos con borde negro, sin animación) desde 8 pt, en el tercio inferior.
 
+## Identidad complementaria (Sabio Caldas)
+
+Retrato del Sabio en semitono con cuadros rojos y negros sobre una retícula (Guía 2026, pp. 10-11), para eventos
+culturales y académicos, bienestar, campañas y presentaciones divulgativas. En
+[`identidad-complementaria/`](identidad-complementaria/README.md) está en canvas y animado (`sabio-glitch.js`), con
+retratos antiguos en dominio público. Es un recurso gráfico: se puede animar; la marca y el escudo no.
+
 ## Escudo (institucional)
 
 - **Colores:** los heráldicos del escudo (bloque `institucional` del encabezado). Negro de proceso (`#000000`) para

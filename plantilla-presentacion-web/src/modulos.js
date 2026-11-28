@@ -11,6 +11,7 @@
 // (en el proyecto de origen: src/graficos.js y src/tres.js). Ejemplo mínimo: barras que crecen al entrar y se
 // resaltan una por paso.
 import gsap from "gsap";
+import { crearSabio, RETRATOS } from "./sabio/sabio-glitch.js";
 
 const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -37,4 +38,24 @@ const barras = {
   salir() {},
 };
 
-export const modulos = { barras };
+// Identidad complementaria animada (copia de ../identidad-complementaria/sabio-glitch.js; los retratos están en
+// public/img/sabio/). El marco lleva <canvas class="sabio" data-retrato="espinosa" data-modo="glitch">. Al entrar
+// se sincroniza; al salir queda quieto en su composición final para no gastar CPU fuera de cámara.
+const sabio = {
+  montar(el) {
+    const c = el.querySelector("canvas.sabio");
+    if (!c) return;
+    el._sabio = crearSabio(c, {
+      base: "img/sabio/",
+      retrato: RETRATOS[c.dataset.retrato] || RETRATOS.espinosa,
+      modo: c.dataset.modo || "glitch",
+      intensidad: +(c.dataset.intensidad || 0.6),
+      celdas: +(c.dataset.celdas || 9),
+    }).then((s) => (s.dibujar(4000), s));
+  },
+  async entrar(el) { (await el._sabio)?.reiniciar(); },
+  paso() {},
+  async salir(el) { (await el._sabio)?.dibujar(4000); },
+};
+
+export const modulos = { barras, sabio };

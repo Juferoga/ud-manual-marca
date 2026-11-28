@@ -13,6 +13,7 @@ export default {
   staticDirs: [
     { from: "../storybook/.generado", to: "/" },
     { from: "../storybook/ejemplos", to: "/ejemplos" },
+    { from: "../identidad-complementaria", to: "/identidad-complementaria" },
   ],
   core: { disableTelemetry: true },
 };
