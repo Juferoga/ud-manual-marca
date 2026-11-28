@@ -3,6 +3,8 @@
 % Uso:  \documentclass[aspectratio=169,10pt]{beamer}
 %       \usetheme{UD}            % institucional: escudo, Cambria y Times, fondos oficiales (manual 2016)
 %       \usetheme[digital]{UD}   % digital: marca U. Distrital, Montserrat y Lato (guía digital 2026)
+%       \usetheme[glitch]{UD}    % digital + identidad complementaria del Sabio Caldas en estilo glitch (oscuro)
+%       \usetheme[glitch,claro]{UD}  % la misma en claro (marcos blancos, trama negra, como la guía)
 % Compilar con tectonic (XeTeX) indicando dónde está este archivo:
 %       tectonic -Z search-path=<ruta>/plantillas-latex archivo.tex
 % Para otra ubicación del manual: \newcommand{\UDmarca}{/ruta} ANTES de \usetheme{UD}.
@@ -10,7 +12,11 @@
 \ProvidesPackage{beamerthemeUD}[2026/11/27 Tema Beamer institucional UD]
 
 \newif\ifUDdigital
+\newif\ifUDglitch
+\newif\ifUDclaro
 \DeclareOptionBeamer{digital}{\UDdigitaltrue}
+\DeclareOptionBeamer{glitch}{\UDdigitaltrue\UDglitchtrue}
+\DeclareOptionBeamer{claro}{\UDclarotrue}
 \ProcessOptionsBeamer
 
 \RequirePackage{fontspec}
@@ -276,3 +282,169 @@
 \fi
 
 % Columnas: usar siempre \begin{columns}[T,onlytextwidth] para que la separación no se salga del margen.
+
+% ==============================================================================
+% Estilo glitch: la identidad complementaria del Sabio Caldas (Guía 2026, pp. 10-11) en toda la presentación.
+% Se monta sobre la versión digital. Marcos con la retícula de 1 cm de los bloques del Sabio, retratos en semitono
+% (assets/sabio/, exportados con identidad-complementaria/herramientas/exportar_png.py desde el mismo sabio-glitch.js
+% de la web) y títulos con cortes desplazados y eco rojo. La marcación y el logo nunca reciben efectos.
+% Comandos: \UDportada y \UDcierre (los mismos), \UDcapitulo{01}{Título}{Pregunta} y \UDglitch[opciones]{texto}.
+% ==============================================================================
+\ifUDglitch
+  \ifUDclaro
+    \definecolor{UDGFondo}{HTML}{FFFFFF}\definecolor{UDGTexto}{HTML}{000000}\definecolor{UDGPanel}{HTML}{F5F5F5}
+    \definecolor{UDGBorde}{HTML}{D9D9D9}\definecolor{UDGRet}{HTML}{EBEBEB}\definecolor{UDGMeta}{HTML}{777777}
+    \newcommand{\UDGtono}{claro}\newcommand{\UDGmarcacion}{color}
+  \else
+    \definecolor{UDGFondo}{HTML}{0A0A0A}\definecolor{UDGTexto}{HTML}{FFFFFF}\definecolor{UDGPanel}{HTML}{141414}
+    \definecolor{UDGBorde}{HTML}{333333}\definecolor{UDGRet}{HTML}{1B1B1B}\definecolor{UDGMeta}{HTML}{8A8A8A}
+    \newcommand{\UDGtono}{oscuro}\newcommand{\UDGmarcacion}{negativo}
+  \fi
+  \colorlet{UDSable}{UDGTexto}
+  \colorlet{UDSilver}{UDGMeta}
+  \colorlet{UDBorder}{UDGBorde}
+  \colorlet{UDLightGray}{UDGPanel}
+  \setbeamercolor{normal text}{fg=UDGTexto}
+  \usebeamercolor[fg]{normal text}
+
+  % Fondo, retícula de 1 cm y marcación (en negativo sobre oscuro, a color sobre claro).
+  \newcommand{\UDGfondo}{%
+    \fill[UDGFondo] (current page.south west) rectangle (current page.north east);
+    \draw[UDGRet, line width=0.3pt] (current page.south west) grid[step=1cm] (current page.north east);
+  }
+  \setbeamertemplate{background}{%
+    \begin{tikzpicture}[remember picture,overlay]
+      \UDGfondo
+      \node[anchor=north west, inner sep=0pt] at ([xshift=0.75cm, yshift=-0.45cm]current page.north west)
+        {\includegraphics[height=0.42cm]{\UDkit\UDmarcacion-\UDGmarcacion.pdf}};
+      \node[anchor=north east, inner sep=0pt, text=UDGMeta, font=\UDmedia\bfseries\fontsize{5pt}{6pt}\selectfont]
+        at ([xshift=-0.75cm, yshift=-0.55cm]current page.north east)
+        {\textcolor{UDRed}{\rule{4pt}{4pt}}\,\,{\color{UDGTexto}MARCO \insertframenumber/\inserttotalframenumber}\,\,SINC 100\,\%};
+    \end{tikzpicture}%
+  }
+
+  % Tarjetas y cajas siempre sobre el panel del tema (el color de relleno que se pase se ignora: sobre negro
+  % una tarjeta blanca dejaría el texto blanco ilegible).
+  \renewcommand{\UDCard}[3]{%
+    \begin{tikzpicture}
+      \node[fill=UDGPanel, draw=#2, line width=0.7pt, inner sep=6pt, text width=\linewidth-14pt, text=UDGTexto] {#3};
+    \end{tikzpicture}%
+  }
+  \tikzset{paso/.append style={fill=UDGPanel, draw=UDGBorde, text=UDGTexto, rounded corners=0pt}}
+
+  % Texto con interferencia: el texto, una franja desplazada con eco rojo, otra franja corrida y un hilo rojo.
+  % \UDglitch[opciones del nodo, p. ej. font=..., ancho glitch=8cm]{texto}
+  % «ancho glitch» es el ancho máximo: el texto se parte si no cabe, pero el nodo mide lo que mide el texto
+  % (varwidth), así las franjas no tapan la retícula más allá de las letras.
+  \RequirePackage{varwidth}
+  \newcommand{\UDGancho}{\linewidth}
+  \tikzset{ancho glitch/.code={\def\UDGancho{#1}}}
+  \newcommand{\UDGcaja}[1]{\begin{varwidth}{\UDGancho}\raggedright#1\end{varwidth}}
+  \newcommand{\UDglitch}[2][]{%
+    \begin{tikzpicture}[baseline=(t.base)]
+      \node[inner sep=0pt, anchor=base west, text=UDGTexto, #1] (t) {\UDGcaja{#2}};
+      \path let \p1 = (t.south west), \p2 = (t.north east), \n1 = {\y2-\y1} in
+        coordinate (a0) at (\x1-3pt, \y1+0.24*\n1) coordinate (a1) at (\x2+3pt, \y1+0.40*\n1)
+        coordinate (b0) at (\x1-3pt, \y1+0.62*\n1) coordinate (b1) at (\x2+3pt, \y1+0.70*\n1)
+        coordinate (c0) at (\x1-3pt, \y1+0.83*\n1) coordinate (c1) at (\x2+3pt, \y1+0.86*\n1);
+      \begin{scope}
+        \clip (a0) rectangle (a1); \fill[UDGFondo] (a0) rectangle (a1);
+        \node[inner sep=0pt, anchor=base west, text=UDRed, #1] at ([xshift=-2.2pt]t.base west) {\UDGcaja{#2}};
+        \node[inner sep=0pt, anchor=base west, text=UDGTexto, #1] at ([xshift=1.6pt]t.base west) {\UDGcaja{#2}};
+      \end{scope}
+      \begin{scope}
+        \clip (b0) rectangle (b1); \fill[UDGFondo] (b0) rectangle (b1);
+        \node[inner sep=0pt, anchor=base west, text=UDGTexto, #1] at ([xshift=-2.8pt]t.base west) {\UDGcaja{#2}};
+      \end{scope}
+      \begin{scope}
+        \clip (c0) rectangle (c1);
+        \node[inner sep=0pt, anchor=base west, text=UDRed, #1] at ([xshift=3pt]t.base west) {\UDGcaja{#2}};
+      \end{scope}
+    \end{tikzpicture}%
+  }
+
+  % Portada: título con interferencia a la izquierda y el retrato del Sabio a la derecha.
+  \renewcommand{\UDportada}[5]{%
+    {\setbeamertemplate{background}{}
+    \begin{frame}[plain]
+      \begin{tikzpicture}[remember picture,overlay]
+        \UDGfondo
+        \node[anchor=north west, inner sep=0pt] at ([xshift=0.75cm, yshift=-0.6cm]current page.north west)
+          {\includegraphics[height=0.6cm]{\UDkit\UDmarcacion-\UDGmarcacion.pdf}};
+        \node[anchor=east, inner sep=0pt] at ([xshift=-0.75cm, yshift=-0.1cm]current page.east)
+          {\includegraphics[height=7.6cm]{\UDassets sabio/portada-\UDGtono.png}};
+        \node[anchor=west, align=left, inner sep=0pt] at ([xshift=0.75cm, yshift=0.35cm]current page.west) {
+          \begin{minipage}{8.3cm}\raggedright\hyphenpenalty=10000
+            \UDglitch[font=\UDnegra\bfseries\fontsize{24pt}{26pt}\selectfont, ancho glitch=8.3cm]{#1}\par
+            \vspace{0.2cm}
+            {\UDmedia\bfseries\fontsize{9.5pt}{11.5pt}\selectfont\color{UDRed}#2\par}
+            \vspace{0.12cm}
+            {\color{UDRed}\rule{1.6cm}{1.6pt}\par}
+            \vspace{0.14cm}
+            {\fontsize{8pt}{10pt}\selectfont\bfseries\color{UDGTexto}#3\par}
+          \end{minipage}
+        };
+        \node[anchor=south west, align=left, inner sep=0pt, text=UDGTexto] at ([xshift=0.75cm, yshift=0.55cm]current page.south west) {
+          \begin{minipage}{8.3cm}\raggedright
+            {\UDmedia\bfseries\fontsize{6pt}{7.5pt}\selectfont\MakeUppercase{#4}\par}
+            \vspace{0.04cm}
+            {\fontsize{6.5pt}{8pt}\selectfont\color{UDGMeta}#5\par}
+          \end{minipage}
+        };
+      \end{tikzpicture}
+    \end{frame}}%
+  }
+
+  % Portada de capítulo: número en grande, título con interferencia, pregunta en rojo y el Sabio a la derecha.
+  % \UDcapitulo{01}{Título}{Pregunta}
+  \newcommand{\UDcapitulo}[3]{%
+    \begin{frame}[plain]
+      \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=east, inner sep=0pt] at ([xshift=-0.75cm, yshift=-0.2cm]current page.east)
+          {\includegraphics[height=6.2cm]{\UDassets sabio/capitulo-\UDGtono.png}};
+        \node[anchor=north west, inner sep=0pt, text=UDGBorde, font=\UDnegra\bfseries\fontsize{60pt}{60pt}\selectfont]
+          at ([xshift=0.65cm, yshift=-1.15cm]current page.north west) {#1};
+        \node[anchor=west, align=left, inner sep=0pt] at ([xshift=0.75cm, yshift=-0.6cm]current page.west) {
+          \begin{minipage}{8.5cm}\raggedright
+            \UDglitch[font=\UDnegra\bfseries\fontsize{30pt}{32pt}\selectfont, ancho glitch=8.5cm]{#2}\par
+            \vspace{0.2cm}
+            {\UDmedia\bfseries\fontsize{11pt}{13pt}\selectfont\color{UDRed}#3\par}
+            \vspace{0.18cm}
+            {\color{UDRed}\rule{1.4cm}{1.6pt}\par}
+          \end{minipage}
+        };
+      \end{tikzpicture}
+    \end{frame}%
+  }
+
+  % Cierre: «Gracias» con interferencia, datos, el retrato a la derecha y la versión estándar de la marca al pie.
+  \renewcommand{\UDcierre}[3]{%
+    {\setbeamertemplate{background}{}
+    \begin{frame}[plain]
+      \begin{tikzpicture}[remember picture,overlay]
+        \UDGfondo
+        \node[anchor=east, inner sep=0pt] at ([xshift=-0.75cm, yshift=0cm]current page.east)
+          {\includegraphics[height=7.6cm]{\UDassets sabio/cierre-\UDGtono.png}};
+        \node[anchor=west, align=left, inner sep=0pt] at ([xshift=0.75cm, yshift=0.55cm]current page.west) {
+          \begin{minipage}{8.3cm}\raggedright
+            \UDglitch[font=\UDnegra\bfseries\fontsize{34pt}{36pt}\selectfont]{Gracias}\par
+            \vspace{0.15cm}
+            {\UDmedia\bfseries\fontsize{10pt}{12pt}\selectfont\color{UDRed}Preguntas y discusión\par}
+            \vspace{0.12cm}
+            {\color{UDRed}\rule{1.6cm}{1.6pt}\par}
+            \vspace{0.14cm}
+            {\fontsize{8.5pt}{10.5pt}\selectfont\bfseries\color{UDGTexto}#1\par}
+            \vspace{0.06cm}
+            {\fontsize{7.5pt}{9.5pt}\selectfont\color{UDGTexto}#2\par}
+            {\fontsize{7pt}{9pt}\selectfont\color{UDGMeta}#3\par}
+          \end{minipage}
+        };
+        \node[anchor=south west, inner sep=0pt] at ([xshift=0.75cm, yshift=0.95cm]current page.south west)
+          {\includegraphics[height=0.55cm]{\UDkit udistrital-\UDGmarcacion.pdf}};
+        \node[anchor=south west, inner sep=0pt, text=UDGTexto, font=\itshape\fontsize{6.5pt}{8pt}\selectfont]
+          at ([xshift=0.75cm, yshift=0.55cm]current page.south west) {La universidad pública de Bogotá};
+      \end{tikzpicture}
+    \end{frame}}%
+  }
+\fi
+

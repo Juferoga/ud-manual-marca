@@ -16,6 +16,7 @@ se toman de `../fuentes/` y los logos de `../marca-digital/`, así que no hay qu
 | `beamerthemeUD.sty` | Tema de diapositivas: `\usetheme{UD}` |
 | `ud-informe.sty` | Estilo de informe: `\usepackage{ud-informe}` |
 | `ejemplos/*-digital-ejemplo.tex` | Los mismos ejemplos con la marca digital |
+| `ejemplos/presentacion-glitch*-ejemplo.tex` | Presentación en estilo glitch, oscura y clara |
 | `assets/` | Fondos de portada, contenido y cierre; escudo y logo MCIC (`LogoMCIC.pdf`, vectorial, generado desde [`general/marca-mcic`](../../general/marca-mcic/README.md)) |
 | `ejemplos/` | Una presentación y un informe mínimos para copiar |
 | `revisar_pdf.py` | Revisa que nada se salga de los márgenes ni del panel de la portada |
@@ -78,6 +79,26 @@ versiones. La digital agrega:
 
 En la versión digital la portada del informe **no lleva el logo MCIC**: la guía (y la Resolución 653 de 2016) no
 permite logos propios a programas; la maestría se identifica en texto.
+
+### Estilo glitch
+
+```latex
+\usetheme[glitch]{UD}         % oscuro: marcos negros, retícula de 1 cm, trama blanca
+\usetheme[glitch,claro]{UD}   % claro: marcos blancos, trama negra, como la composición de la guía
+```
+
+La identidad complementaria del Sabio Caldas (Guía 2026, pp. 10-11) en un PDF: es la versión quieta de
+`../plantilla-presentacion-web/glitch.html`. Se monta sobre la versión digital y agrega:
+
+- Fondo con la retícula de 1 cm de los bloques del Sabio y, arriba a la derecha, «MARCO n/N · SINC 100 %».
+- `\UDportada` y `\UDcierre` con un retrato del Sabio en semitono a la derecha y el título con interferencia.
+- `\UDcapitulo{01}{Título}{Pregunta}`: portada de capítulo con el número, el título y otro retrato.
+- `\UDglitch[font=..., ancho glitch=8cm]{texto}`: cualquier texto con cortes desplazados y eco rojo.
+- Las tarjetas (`\UDCard`) y los pasos van sobre el panel del tema: el color de relleno que se pase se ignora.
+
+Los retratos son PNG de `assets/sabio/` exportados con el mismo `sabio-glitch.js` de la web
+(`python3 ../identidad-complementaria/herramientas/exportar_png.py`, requiere Chrome). La marcación y el logo nunca
+reciben efectos. Es para charlas, eventos y presentaciones divulgativas; para clases y sustentaciones, `[digital]`.
 
 ### Informe
 

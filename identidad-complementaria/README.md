@@ -34,4 +34,12 @@ sabio.destruir();
 El canvas toma su tamaño del CSS (si no tiene clase ni estilo, el de sus atributos `width` y `height`). Si el módulo se
 empaqueta con Vite u otro bundler, se pasa `base` con la ruta pública de los retratos. En el Storybook (*Identidad
 complementaria / Sabio glitch*) se puede probar con controles, descargar PNG y grabar un video WebM de 6 s. La
-plantilla web lo trae como módulo de marco: `data-modulo="sabio"`.
+plantilla web lo trae como módulo de marco: `data-modulo="sabio"`, y su estilo glitch completo (`glitch.html`).
+
+Para usarlo fuera del navegador (PDF, impresos), `herramientas/exportar_png.py` abre `herramientas/exportar.html` en
+Chrome sin interfaz y guarda el cuadro como PNG. Sin argumentos genera los retratos de la plantilla Beamer glitch
+(`plantillas-latex/assets/sabio/`); con argumentos, cualquier composición:
+
+```bash
+python3 herramientas/exportar_png.py sabio.png 'retrato=rodriguez&fondo=%23000000&modo=glitch&ms=2600&ancho=1080&alto=1350'
+```

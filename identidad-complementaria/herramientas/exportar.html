@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Exportar retratos del Sabio</title>
+<!-- Lo abre exportar_png.py en Chrome sin interfaz. Parámetros en la URL:
+     ?retrato=espinosa&fondo=%23000000&ancho=1120&alto=1400&semilla=1816&celdas=9&bloques=14&ms=4000
+     Dibuja el instante «ms» con sabio-glitch.js y escribe el PNG (data URL) en <pre id="png">. -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap" rel="stylesheet" />
+<pre id="png"></pre>
+<script type="module">
+  import { crearSabio, RETRATOS } from "../sabio-glitch.js";
+  const q = new URLSearchParams(location.search);
+  const c = document.createElement("canvas");
+  c.width = +(q.get("ancho") || 1120);
+  c.height = +(q.get("alto") || 1400);
+  document.body.append(c);
+  const s = await crearSabio(c, {
+    retrato: RETRATOS[q.get("retrato") || "espinosa"],
+    fondo: q.get("fondo") || "#000000",
+    modo: q.get("modo") || "guia",
+    celdas: +(q.get("celdas") || 9),
+    bloques: +(q.get("bloques") || 14),
+    semilla: +(q.get("semilla") || 1816),
+    datos: q.get("datos") !== "no",
+    hud: q.get("hud") !== "no",
+    intensidad: +(q.get("intensidad") || 0.6),
+  });
+  s.dibujar(+(q.get("ms") || 4000));
+  document.getElementById("png").textContent = s.png();
+</script>

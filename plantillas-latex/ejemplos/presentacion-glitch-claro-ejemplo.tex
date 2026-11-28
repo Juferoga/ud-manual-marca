@@ -1,0 +1,51 @@
+% Ejemplo del tema UD en estilo glitch (identidad complementaria del Sabio Caldas).
+% Versión clara del estilo glitch. Compilar desde plantillas-latex/:  make ejemplos
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[spanish,es-noshorthands]{babel}
+\usetheme[glitch,claro]{UD}
+
+\begin{document}
+
+\UDportada{Título de la presentación}
+          {Subtítulo o evento}
+          {Juan Felipe Rodríguez Galindo\\{\fontsize{6.5pt}{8pt}\selectfont\mdseries 20261595004}}
+          {Maestría en Ciencias de la Información y las Comunicaciones}
+          {2026}
+
+\UDcapitulo{01}{Contexto}{¿Cuál es la pregunta?}
+
+\begin{frame}{Diapositiva con tarjetas}{Las columnas siempre con onlytextwidth}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \UDCard{white}{UDBorder}{\cardtitle{UDBlue}{Primera idea}{\small Texto de la tarjeta.}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \UDCard{white}{UDRed}{\cardtitle{UDRed}{Segunda idea}{\small Otro texto.}}
+    \end{column}
+  \end{columns}
+  \vspace{0.4cm}
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.32cm]
+    \node[paso] (a) {\textbf{Paso 1}\\datos};
+    \node[paso, right=of a] (b) {\textbf{Paso 2}\\modelo};
+    \node[paso, right=of b, draw=UDRed] (c) {\textbf{Paso 3}\\resultado};
+    \draw[flecha] (a) -- (b); \draw[flecha] (b) -- (c);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Francisco José de Caldas}{1768 -- 1816}
+  \begin{itemize}
+    \item Naturalista, astrónomo y geógrafo de Popayán.
+    \item Midió la altitud de los Andes con el punto de ebullición del agua.
+    \item En 1808 fundó el \textit{Semanario del Nuevo Reino de Granada}.
+  \end{itemize}
+  \vspace{0.3cm}
+  \UDglitch[font=\UDnegra\bfseries\fontsize{16pt}{18pt}\selectfont]{\textbackslash UDglitch\{texto\}}
+\end{frame}
+
+\UDcierre{Juan Felipe Rodríguez Galindo}
+         {Maestría en Ciencias de la Información\\y las Comunicaciones}
+         {Asignatura}
+
+\end{document}
