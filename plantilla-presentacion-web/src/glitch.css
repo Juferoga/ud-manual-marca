@@ -1,0 +1,158 @@
+/* =====================================================================================
+   Estilo glitch (glitch.html = data-marca="digital" + data-estilo="glitch").
+   Se apoya en el bloque de la marca digital de style.css y solo cambia lo necesario: marcos negros con retícula,
+   texto blanco, rojo #E4032E de acento, líneas de barrido y los efectos de src/glitch.js. La marcación de la
+   facultad va en negativo y por encima de todo, sin efectos (la marca no se anima ni se altera).
+   ===================================================================================== */
+:root[data-estilo="glitch"] {
+  --texto: #ffffff;
+  --texto-2: #d4d4d4;
+  --muted: #9b9b9b;
+  --ud-gris: #8f8f8f;
+  --ud-sable: #ffffff;
+  --ud-claro: #121212;
+  --ud-borde: #2e2e2e;
+  --borde: #262626;
+  --superficie: #121212;
+  --linea: #3a3a3a;
+  --reticula: rgba(255, 255, 255, 0.045);
+  --bg: #050505;
+}
+:root[data-estilo="glitch"] code { background: #1b1b1b; color: #f2f2f2; }
+:root[data-estilo="glitch"] kbd { background: #161616; color: #eee; border-color: #3a3a3a; }
+
+/* Marco: negro con retícula de 100 px (la de los bloques del Sabio) y líneas de barrido muy tenues. */
+:root[data-estilo="glitch"] .frame {
+  background: #0a0a0a;
+  background-image:
+    linear-gradient(var(--reticula) 1px, transparent 1px),
+    linear-gradient(90deg, var(--reticula) 1px, transparent 1px);
+  background-size: 100px 100px;
+  background-position: -1px -1px;
+  color: var(--texto);
+  box-shadow: 0 0 0 1px #1d1d1d, 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+:root[data-estilo="glitch"] .frame::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
+}
+/* La marcación queda por encima de las líneas de barrido y sin ningún efecto. */
+:root[data-estilo="glitch"] .frame::before { z-index: 2; background-image: url("./img/ud/ud-ingenieria-negativo.svg"); }
+:root[data-estilo="glitch"] .frame-in { z-index: 0; }
+
+:root[data-estilo="glitch"] h1, :root[data-estilo="glitch"] h2, :root[data-estilo="glitch"] h3 { color: #fff; }
+:root[data-estilo="glitch"] .kicker { color: var(--ud-rojo); letter-spacing: 0.02em; }
+:root[data-estilo="glitch"] .programa-pie { color: #7d7d7d; z-index: 2; }
+:root[data-estilo="glitch"] .folio { z-index: 2; }
+
+/* Estado de sincronización arriba a la derecha (lo agrega glitch.js). */
+.glitch-meta { display: none; }
+:root[data-estilo="glitch"] .glitch-meta {
+  display: flex; align-items: center; gap: 10px; position: absolute; right: 80px; top: 52px; z-index: 2;
+  font: 600 14px var(--titulo); letter-spacing: 0.08em; color: #8a8a8a; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+:root[data-estilo="glitch"] .glitch-meta i { width: 10px; height: 10px; background: var(--ud-rojo); display: block; }
+:root[data-estilo="glitch"] .glitch-meta b { color: #cfcfcf; font-weight: 700; }
+
+/* Tarjetas, recuadros y cajas sobre negro. */
+:root[data-estilo="glitch"] .tarjeta { background: rgba(255, 255, 255, 0.035); border-color: #333; border-radius: 0; }
+:root[data-estilo="glitch"] .tarjeta.rojo { background: rgba(228, 3, 46, 0.08); border-color: var(--ud-rojo); }
+:root[data-estilo="glitch"] .tarjeta.oro { --tc: #d87ae0; border-color: #4a2a4d; }
+:root[data-estilo="glitch"] .tarjeta.verde { --tc: #2fd28a; }
+:root[data-estilo="glitch"] .tarjeta.azul { --tc: #36b6e6; }
+:root[data-estilo="glitch"] .concepto { background: #111; border-color: #2e2e2e; border-left-color: var(--ud-rojo); border-radius: 0; }
+:root[data-estilo="glitch"] .parada-agenda,
+:root[data-estilo="glitch"] .proceso > div,
+:root[data-estilo="glitch"] .linea-cap .est,
+:root[data-estilo="glitch"] .distintivo { background: #101010; border-color: #2e2e2e; border-radius: 0; color: #fff; }
+:root[data-estilo="glitch"] .parada-agenda:last-child { background: #161616; }
+:root[data-estilo="glitch"] .parada-agenda i, :root[data-estilo="glitch"] .distintivo .num { border-radius: 0; }
+:root[data-estilo="glitch"] .linea-cap .est span { color: #e6e6e6; }
+:root[data-estilo="glitch"] .frame-in.dividido > .grafico { background: #0f0f0f; border-color: #2e2e2e; border-radius: 0; }
+:root[data-estilo="glitch"] svg text { fill: #cfcfcf; }
+:root[data-estilo="glitch"] svg .t-fuerte, :root[data-estilo="glitch"] svg .t-titulo { fill: #fff; }
+:root[data-estilo="glitch"] svg .rejilla { stroke: #262626; }
+:root[data-estilo="glitch"] svg .eje-linea { stroke: #555; }
+:root[data-estilo="glitch"] .codigo { background: #0f0f0f; border-color: #2e2e2e; border-radius: 0; }
+:root[data-estilo="glitch"] .lienzo { background: #0f0f0f; border-color: #2e2e2e; }
+
+/* Portadas de capítulo: el número en contorno y la retícula más marcada. */
+:root[data-estilo="glitch"] .cap-num { color: transparent; -webkit-text-stroke: 2px #3a3a3a; }
+:root[data-estilo="glitch"] .capitulo .lead::after { width: 140px; }
+
+/* ---------- Portada ---------- */
+:root[data-estilo="glitch"] .frame.portada,
+:root[data-estilo="glitch"] .frame.cierre {
+  background-color: #050505;
+  background-image: linear-gradient(var(--reticula) 1px, transparent 1px), linear-gradient(90deg, var(--reticula) 1px, transparent 1px);
+  background-size: 100px 100px;
+}
+:root[data-estilo="glitch"] .frame.portada::before { background-image: url("./img/ud/ud-ingenieria-negativo.svg"); }
+:root[data-estilo="glitch"] .portada .frame-in { width: 760px; top: 230px; }
+:root[data-estilo="glitch"] .portada .titulo-grande { font-size: 84px; font-weight: 900; }
+:root[data-estilo="glitch"] .portada .kicker { color: var(--ud-rojo); font-weight: 600; }
+:root[data-estilo="glitch"] .portada .regla { background: var(--ud-rojo); }
+:root[data-estilo="glitch"] .portada canvas.sabio { position: absolute; right: 80px; top: 120px; width: 560px; height: 700px; z-index: 0; }
+:root[data-estilo="glitch"] .como-navegar { background: rgba(20, 20, 20, 0.92); color: #ddd; border-color: #2e2e2e; z-index: 2; }
+
+/* ---------- Cierre ---------- */
+:root[data-estilo="glitch"] .frame.cierre::before { background-image: url("./img/ud/udistrital-negativo.svg"); left: 80px; transform: none; bottom: 72px; height: 54px; }
+:root[data-estilo="glitch"] .frame.cierre::after {
+  content: ""; inset: 0; bottom: 0; text-align: left;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
+}
+:root[data-estilo="glitch"] .cierre-caja { left: 80px; top: 200px; transform: none; text-align: left; align-items: flex-start; width: 760px; }
+:root[data-estilo="glitch"] .cierre-caja h2 { color: #fff; font-size: 120px; }
+:root[data-estilo="glitch"] .cierre-caja .autores { align-items: flex-start; }
+:root[data-estilo="glitch"] .cierre-caja .regla { margin-left: 0; }
+:root[data-estilo="glitch"] .cierre canvas.sabio { position: absolute; right: 80px; top: 100px; width: 560px; height: 700px; }
+:root[data-estilo="glitch"] .cierre-fuentes { left: auto; right: 80px; bottom: 26px; text-align: right; width: 560px; z-index: 2; }
+:root[data-estilo="glitch"] .cierre-lema { position: absolute; left: 80px; bottom: 40px; z-index: 2; font: italic 18px var(--sans); color: #bdbdbd; }
+
+/* ---------- Efectos ---------- */
+/* Entrada del marco: cortes horizontales desplazados y eco rojo, solo en el contenido. */
+@keyframes glitch-entra {
+  0% { clip-path: inset(0 0 82% 0); transform: translateX(-18px); filter: drop-shadow(6px 0 0 #E4032E); }
+  12% { clip-path: inset(38% 0 30% 0); transform: translateX(14px); }
+  24% { clip-path: inset(8% 0 62% 0); transform: translateX(-8px); filter: drop-shadow(-5px 0 0 #E4032E); }
+  36% { clip-path: inset(66% 0 6% 0); transform: translateX(10px); }
+  48% { clip-path: inset(0); transform: translateX(-3px); filter: drop-shadow(3px 0 0 #E4032E); }
+  64% { transform: translateX(2px); filter: drop-shadow(-2px 0 0 #E4032E); }
+  100% { clip-path: inset(0); transform: none; filter: none; }
+}
+:root[data-estilo="glitch"] .frame.glitch-entra .frame-in { animation: glitch-entra 0.6s steps(1, end) both; }
+
+/* Pulso de interferencia en los títulos: dos copias desplazadas (roja y blanca) recortadas en franjas. */
+:root[data-estilo="glitch"] .gt:not(.cap-num) { position: relative; }
+:root[data-estilo="glitch"] .gt.glitch-pulso::before,
+:root[data-estilo="glitch"] .gt.glitch-pulso::after {
+  content: attr(data-texto); position: absolute; inset: 0; pointer-events: none; white-space: inherit;
+  -webkit-text-stroke: 0; background: transparent;
+}
+:root[data-estilo="glitch"] .gt.glitch-pulso::before { color: var(--ud-rojo); animation: glitch-a 0.42s steps(2, end) both; }
+:root[data-estilo="glitch"] .gt.glitch-pulso::after { color: #fff; animation: glitch-b 0.42s steps(2, end) both; }
+:root[data-estilo="glitch"] .cap-num.gt.glitch-pulso::before, :root[data-estilo="glitch"] .cap-num.gt.glitch-pulso::after { -webkit-text-stroke: 2px currentColor; color: transparent; }
+:root[data-estilo="glitch"] .cap-num.gt.glitch-pulso::before { -webkit-text-stroke-color: var(--ud-rojo); }
+@keyframes glitch-a {
+  0% { clip-path: inset(10% 0 70% 0); transform: translate(-6px, 0); }
+  33% { clip-path: inset(55% 0 20% 0); transform: translate(5px, 0); }
+  66% { clip-path: inset(30% 0 45% 0); transform: translate(-3px, 0); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+@keyframes glitch-b {
+  0% { clip-path: inset(65% 0 15% 0); transform: translate(5px, 0); }
+  33% { clip-path: inset(20% 0 60% 0); transform: translate(-6px, 0); }
+  66% { clip-path: inset(80% 0 5% 0); transform: translate(3px, 0); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+
+/* Bloque que aparece en un paso: un destello rojo en el borde. */
+@keyframes glitch-bloque { 0% { box-shadow: -6px 0 0 #E4032E, 6px 0 0 rgba(255,255,255,.6); } 40% { box-shadow: 4px 0 0 #E4032E; } 100% { box-shadow: none; } }
+:root[data-estilo="glitch"] .glitch-bloque { animation: glitch-bloque 0.45s steps(3, end); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-estilo="glitch"] .frame.glitch-entra .frame-in,
+  :root[data-estilo="glitch"] .gt.glitch-pulso::before,
+  :root[data-estilo="glitch"] .gt.glitch-pulso::after,
+  :root[data-estilo="glitch"] .glitch-bloque { animation: none; }
+}

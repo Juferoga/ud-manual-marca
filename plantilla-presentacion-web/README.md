@@ -18,6 +18,28 @@ los fondos de portada, contenido y cierre de `../plantillas-latex/assets/`.
 Hecha con [Vite](https://vite.dev) y [GSAP](https://gsap.com). No usa ningún framework: el contenido se escribe
 en `index.html`.
 
+### Estilo glitch (`glitch.html`)
+
+La misma presentación (mismos marcos, guion y motor) con la identidad complementaria del Sabio Caldas en todo el
+recorrido. `glitch.html` es `data-marca="digital"` más `data-estilo="glitch"`, y carga `src/glitch.js` y
+`src/glitch.css` después de `src/main.js`:
+
+- Marcos negros con la retícula de 100 px de los bloques del Sabio y líneas de barrido; la marcación en negativo.
+- Retratos animados (`<canvas class="sabio" data-retrato data-modo data-intensidad ...>`) en portada, capítulos y
+  cierre; quietos fuera de cámara.
+- Al llegar a un marco el contenido entra con cortes desplazados y eco rojo, y los textos se decodifican desde ruido.
+- Los títulos tienen pulsos de interferencia cada pocos segundos y cada marco muestra «MARCO n/N · SINC %».
+- En los pasos, lo que aparece se decodifica y destella en rojo.
+
+`src/main.js` solo emite dos eventos para esto (`presentacion:marco` y `presentacion:paso`); la plantilla normal no
+cambia. Arranca en tema oscuro (guarda su preferencia aparte). La marcación y el logo U. Distrital están en capas
+separadas y nunca reciben efectos. Con `prefers-reduced-motion` no hay animaciones. Es para charlas, eventos y
+presentaciones divulgativas (la guía asigna ahí la identidad complementaria); para clases y sustentaciones formales,
+`index.html`.
+
+Para empezar una presentación glitch: copiar la carpeta, borrar `index.html` y renombrar `glitch.html` a `index.html`
+(y quitar `glitch` de `vite.config.js`).
+
 ## Arranque
 
 ```bash

@@ -121,7 +121,8 @@ sin líneas divisorias.
 Retrato del Sabio en semitono con cuadros rojos y negros sobre una retícula (Guía 2026, pp. 10-11), para eventos
 culturales y académicos, bienestar, campañas y presentaciones divulgativas. En
 [`identidad-complementaria/`](identidad-complementaria/README.md) está en canvas y animado (`sabio-glitch.js`), con
-retratos antiguos en dominio público. Es un recurso gráfico: se puede animar; la marca y el escudo no.
+retratos antiguos en dominio público. Es un recurso gráfico: se puede animar; la marca y el escudo no. La plantilla web
+tiene un estilo completo con este recurso: `plantilla-presentacion-web/glitch.html`.
 
 ## Escudo (institucional)
 

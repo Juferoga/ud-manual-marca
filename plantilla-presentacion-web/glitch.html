@@ -1,0 +1,266 @@
+<!doctype html>
+<!-- Estilo glitch: marca digital (data-marca="digital") con la identidad complementaria del Sabio Caldas llevada a
+     toda la presentación (data-estilo="glitch", src/glitch.js y src/glitch.css). Para presentaciones divulgativas,
+     eventos y charlas; para clases y sustentaciones formales, index.html. -->
+<html lang="es" data-marca="digital" data-estilo="glitch">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Título de la presentación · Universidad Distrital (glitch)</title>
+  <meta name="description" content="Presentación con la plantilla web institucional de la Universidad Distrital Francisco José de Caldas." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#050505" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Marca digital: Montserrat (títulos) y Lato (texto). Marca institucional: Cambria y Times New Roman, con Caladea
+       y Tinos (libres, mismas métricas) donde no estén instaladas. Source Sans 3 se usa solo en los controles. -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Lato:ital,wght@0,400;0,700;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&family=Cousine:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Fondo animado opcional (src/fondo.js). -->
+  <canvas id="fondo" aria-hidden="true"></canvas>
+
+  <main id="stage" aria-live="polite">
+    <!-- data-capitulos: nombres de los capítulos en orden. El primero es la apertura y el último el cierre;
+         data-cap de cada marco es el índice en esta lista (0 = apertura). -->
+    <!-- data-programa: con la marca digital, nombre del programa al pie de cada marco (en mayúsculas). -->
+    <div id="world" data-capitulos="Inicio, Contexto, Desarrollo, Cierre"
+         data-programa="MAESTRÍA EN CIENCIAS DE LA INFORMACIÓN Y LAS COMUNICACIONES">
+      <svg id="ruta" aria-hidden="true"></svg>
+
+      <!-- ============================== 0 · INICIO ============================== -->
+      <!-- Portada. Digital: fondo rojo con la marcación de la facultad en negativo (la pone el CSS). Institucional:
+           portada_base.jpg ya trae el panel rojo con el escudo invertido y las flechas. No rotar (data-r). -->
+      <section class="frame portada" id="portada" data-x="0" data-y="0" data-cap="0" data-titulo="Portada">
+        <div class="frame-in">
+          <h1 class="titulo-grande"><span class="linea">Título de la</span> <span class="linea">presentación</span></h1>
+          <p class="kicker">Subtítulo · Asignatura o evento</p>
+          <hr class="regla" />
+          <p class="autores"><span>Nombre Apellido <small>código</small></span><span>Nombre Apellido <small>código</small></span></p>
+          <p class="programa">Programa académico<br />Universidad Distrital Francisco José de Caldas</p>
+          <p class="docente">Docente: Nombre Apellido</p>
+          <p class="anio">2026</p>
+        </div>
+        <!-- Retrato animado del Sabio (src/glitch.js). data-retrato: espinosa, grabado1884, rodriguez; data-modo: glitch,
+             sutil o guia; data-intensidad de 0 a 1. -->
+        <canvas class="sabio" data-retrato="espinosa" data-modo="glitch" data-intensidad="0.7" aria-label="Retrato de Francisco José de Caldas"></canvas>
+        <div class="como-navegar">
+          <span><kbd>→</kbd><kbd>espacio</kbd> o rueda: avanzar</span>
+          <span><kbd>←</kbd> retroceder</span>
+          <span><kbd>O</kbd> vista general</span>
+          <span><kbd>N</kbd> notas</span>
+          <span><kbd>?</kbd> ayuda</span>
+        </div>
+        <aside class="nota">Bienvenida y presentación de los autores. Las notas de cada marco se escriben en este &lt;aside class="nota"&gt; y se ven con N.</aside>
+      </section>
+
+      <!-- Agenda: una caja por capítulo, aparecen una por paso. -->
+      <section class="frame" id="agenda" data-x="1950" data-y="0" data-cap="0" data-titulo="Agenda">
+        <div class="frame-in">
+          <header class="titulo-marco"><h2>Agenda</h2><p class="kicker">Lo que veremos hoy</p></header>
+          <div class="paradas">
+            <div class="parada-agenda" data-paso="1" style="--c:var(--cap-1)"><i>1</i><b>Contexto</b><small>el problema y por qué importa</small></div>
+            <div class="parada-agenda" data-paso="2" style="--c:var(--cap-2)"><i>2</i><b>Desarrollo</b><small>método, resultados y proceso</small></div>
+            <div class="parada-agenda" data-paso="3" style="--c:var(--ud-plata)"><i>⌂</i><b>Cierre</b><small>conclusiones y preguntas</small></div>
+          </div>
+        </div>
+        <aside class="nota">La barra inferior es el mismo recorrido: una parada por marco y una marca más alta al inicio de cada capítulo.</aside>
+      </section>
+
+      <!-- ============================== 1 · CONTEXTO ============================== -->
+      <!-- Portada de capítulo: main.js agrega abajo la lista de marcos del capítulo. -->
+      <section class="frame capitulo" id="c1" data-x="1950" data-y="1600" data-cap="1" data-titulo="Contexto">
+        <div class="frame-in">
+          <p class="cap-num">01</p>
+          <span class="distintivo"><span class="num">1</span>Contexto <small>CAPÍTULO 1</small></span>
+          <h2 class="cap-titulo">Contexto</h2>
+          <p class="lead">¿Cuál es la pregunta?</p>
+        </div>
+        <canvas class="sabio" data-retrato="grabado1884" data-modo="sutil" data-celdas="7" data-bloques="9" data-datos="no" data-hud="no" data-semilla="7"
+                style="position:absolute;right:80px;top:250px;width:380px;height:420px" aria-hidden="true"></canvas>
+        <aside class="nota">Portada de capítulo: una pregunta corta que el capítulo responde.</aside>
+      </section>
+
+      <!-- Contenido: texto con lista y una tarjeta. -->
+      <section class="frame" id="texto" data-x="3900" data-y="1600" data-cap="1" data-titulo="Texto y lista">
+        <div class="frame-in">
+          <header class="titulo-marco"><h2>Título del marco en una línea</h2><p class="kicker">Capítulo 1 · Contexto</p></header>
+          <p class="lead">Un párrafo introductorio que plantea la idea principal del marco. El texto va en <b>Lato</b> y los títulos en <b>Montserrat</b> (o Times y Cambria con la marca institucional).</p>
+          <ul class="mini-conceptos">
+            <li><b>Primer punto:</b> una idea por viñeta, corta y concreta.</li>
+            <li><b>Segundo punto:</b> si hace falta más texto, mejor otro marco.</li>
+            <li><b>Tercer punto:</b> las viñetas ▶ rojas son las de la plantilla beamer.</li>
+          </ul>
+          <div class="dos-col">
+            <div class="tarjeta azul"><h3>Tarjeta</h3><p>Borde <code>#CBD5E1</code> y título de color: <code>azul</code>, <code>rojo</code>, <code>verde</code> u <code>oro</code>.</p></div>
+            <div class="concepto"><span class="etq">Definición</span><p>Un recuadro para un concepto clave o una cita, con el filete rojo a la izquierda.</p></div>
+          </div>
+        </div>
+        <aside class="nota">Marco de contenido sin pasos: todo aparece al llegar.</aside>
+      </section>
+
+      <!-- Cifras grandes: cada número sale de src/datos.json (data-dato) y sube como contador. -->
+      <section class="frame" id="cifras" data-x="5850" data-y="1600" data-cap="1" data-titulo="Cifras">
+        <div class="frame-in">
+          <header class="titulo-marco"><h2>Las cifras que hay que recordar</h2><p class="kicker">Capítulo 1 · Contexto</p></header>
+          <div class="cifras grandes">
+            <div><b data-dato="muestra.registros">1.250.000</b><span>registros procesados</span></div>
+            <div><b data-dato="muestra.fuentes">14</b><span>fuentes de datos</span></div>
+            <div><b data-dato="muestra.exactitud" data-fmt="pct1">93,4 %</b><span>de exactitud</span></div>
+            <div><b data-dato="muestra.tiempo_s" data-fmt="dec2">2,75</b><span>segundos por lote</span></div>
+          </div>
+          <p class="pie">Fuente: datos de ejemplo en <code>src/datos.json</code>. El texto escrito en el HTML se ve si falta el dato.</p>
+        </div>
+        <aside class="nota">Esperar a que terminen los contadores antes de hablar de cada cifra.</aside>
+      </section>
+
+      <!-- Identidad complementaria animada: data-modulo="sabio" (src/modulos.js). El canvas lleva el retrato
+           (espinosa, grabado1884, rodriguez) y el modo (glitch, sutil, guia). Solo para presentaciones divulgativas y
+           eventos: es un recurso gráfico, no la marca. -->
+      <section class="frame" id="sabio" data-x="7800" data-y="1600" data-cap="1" data-titulo="El Sabio" data-modulo="sabio">
+        <div class="frame-in dividido">
+          <header class="titulo-marco"><h2>Francisco José de Caldas</h2><p class="kicker">Capítulo 1 · Identidad complementaria</p></header>
+          <div class="texto">
+            <p class="lead">Naturalista, astrónomo y geógrafo. Midió la altitud de los Andes con el punto de ebullición del agua.</p>
+            <ul class="mini-conceptos">
+              <li><b>1768:</b> nace en Popayán.</li>
+              <li><b>1808:</b> funda el <i>Semanario del Nuevo Reino de Granada</i>.</li>
+              <li><b>1816:</b> es fusilado en Santafé.</li>
+            </ul>
+            <p class="pie">Retrato: José María Espinosa, c. 1836 (dominio público). Pase el puntero por la imagen.</p>
+          </div>
+          <canvas class="sabio" data-retrato="espinosa" data-modo="glitch" style="width:100%;aspect-ratio:4/5;max-height:640px;justify-self:center"></canvas>
+        </div>
+        <aside class="nota">El retrato se «sincroniza» al llegar y luego tiene interferencias. Al salir del marco queda quieto.</aside>
+      </section>
+
+      <!-- ============================== 2 · DESARROLLO ============================== -->
+      <section class="frame capitulo" id="c2" data-x="1950" data-y="3600" data-cap="2" data-titulo="Desarrollo">
+        <div class="frame-in">
+          <p class="cap-num">02</p>
+          <span class="distintivo"><span class="num">2</span>Desarrollo <small>CAPÍTULO 2</small></span>
+          <h2 class="cap-titulo">Desarrollo</h2>
+          <p class="lead">¿Qué hicimos y qué encontramos?</p>
+          <div class="cifras">
+            <div><b data-dato="muestra.fuentes">14</b><span>fuentes</span></div>
+            <div><b data-dato="muestra.exactitud" data-fmt="pct1">93,4 %</b><span>exactitud</span></div>
+          </div>
+        </div>
+        <aside class="nota">La portada de capítulo también puede llevar dos o tres cifras pequeñas.</aside>
+      </section>
+
+      <!-- Dos columnas: texto a la izquierda y gráfico SVG a la derecha. data-modulo="barras" (src/modulos.js)
+           hace crecer las barras al llegar y resalta una por paso. -->
+      <section class="frame" id="grafico" data-x="3900" data-y="3600" data-cap="2" data-titulo="Gráfico" data-modulo="barras">
+        <div class="frame-in dividido">
+          <header class="titulo-marco"><h2>Dos columnas con un gráfico</h2><p class="kicker">Capítulo 2 · Desarrollo</p></header>
+          <div class="texto">
+            <p>El texto explica el gráfico; cada paso resalta una barra y revela su comentario.</p>
+            <ul class="mini-conceptos">
+              <li data-paso="1"><b>Categoría A:</b> el valor más bajo.</li>
+              <li data-paso="2"><b>Categoría B:</b> sube respecto a A.</li>
+              <li data-paso="3"><b>Categoría C:</b> se mantiene.</li>
+              <li data-paso="4"><b>Categoría D:</b> el valor más alto.</li>
+            </ul>
+            <p class="muted">Colores de los capítulos, en orden: <code>--cap-1</code> a <code>--cap-4</code>.</p>
+          </div>
+          <figure class="grafico" style="margin:0" aria-label="Gráfico de barras de ejemplo">
+            <svg viewBox="0 0 640 430" role="img">
+              <text class="t-titulo" x="0" y="22" font-size="22">Indicador por categoría (%)</text>
+              <g class="rejilla"><line x1="50" x2="630" y1="380" y2="380"/><line x1="50" x2="630" y1="305" y2="305"/><line x1="50" x2="630" y1="230" y2="230"/><line x1="50" x2="630" y1="155" y2="155"/><line x1="50" x2="630" y1="80" y2="80"/></g>
+              <g font-size="16" text-anchor="end"><text x="40" y="385">0</text><text x="40" y="310">25</text><text x="40" y="235">50</text><text x="40" y="160">75</text><text x="40" y="85">100</text></g>
+              <line class="eje-linea" x1="50" x2="630" y1="380" y2="380"/>
+              <!-- Cada barra: altura = valor × 3 (100 % = 300 px), base en y = 380. -->
+              <g class="barra" data-orden="1" style="--c:var(--cap-1)"><rect x="80" y="254" width="100" height="126"/><text class="t-fuerte" x="130" y="244" text-anchor="middle" font-size="20">42</text><text x="130" y="406" text-anchor="middle" font-size="18">A</text></g>
+              <g class="barra" data-orden="2" style="--c:var(--cap-2)"><rect x="220" y="176" width="100" height="204"/><text class="t-fuerte" x="270" y="166" text-anchor="middle" font-size="20">68</text><text x="270" y="406" text-anchor="middle" font-size="18">B</text></g>
+              <g class="barra" data-orden="3" style="--c:var(--cap-3)"><rect x="360" y="215" width="100" height="165"/><text class="t-fuerte" x="410" y="205" text-anchor="middle" font-size="20">55</text><text x="410" y="406" text-anchor="middle" font-size="18">C</text></g>
+              <g class="barra" data-orden="4" style="--c:var(--cap-4)"><rect x="500" y="137" width="100" height="243"/><text class="t-fuerte" x="550" y="127" text-anchor="middle" font-size="20">81</text><text x="550" y="406" text-anchor="middle" font-size="18">D</text></g>
+            </svg>
+          </figure>
+        </div>
+        <aside class="nota">Cuatro pasos: uno por barra. Al volver con ← el marco queda en el último paso.</aside>
+      </section>
+
+      <!-- Paso a paso: cada caja aparece con un data-paso; la última trae una conclusión. -->
+      <section class="frame" id="pasos" data-x="5850" data-y="3600" data-cap="2" data-titulo="Paso a paso">
+        <div class="frame-in">
+          <header class="titulo-marco"><h2>Un proceso en cuatro pasos</h2><p class="kicker">Capítulo 2 · Desarrollo</p></header>
+          <div class="proceso">
+            <div data-paso="1" style="--c:var(--cap-1)"><span class="n">PASO 1</span><h3>Recolectar</h3><p>Qué datos y de dónde.</p></div>
+            <div data-paso="2" style="--c:var(--cap-2)"><span class="n">PASO 2</span><h3>Limpiar</h3><p>Qué se quitó y por qué.</p></div>
+            <div data-paso="3" style="--c:var(--cap-3)"><span class="n">PASO 3</span><h3>Analizar</h3><p>El método y sus supuestos.</p></div>
+            <div data-paso="4" style="--c:var(--cap-4)"><span class="n">PASO 4</span><h3>Comunicar</h3><p>Qué se concluye.</p></div>
+          </div>
+          <div class="concepto" data-paso="4"><span class="etq">Idea clave</span><p>Varios elementos pueden compartir el mismo <code>data-paso</code>: aparecen juntos, uno tras otro.</p></div>
+        </div>
+        <aside class="nota">Un paso por pulsación de →. El HUD muestra «Paso a paso · n/4».</aside>
+      </section>
+
+      <!-- ============================== 3 · CIERRE ============================== -->
+      <!-- Cierre. Digital: fondo blanco con la versión estándar de la marca al pie (como la cortinilla de cierre).
+           Institucional: cierre_base.jpg ya trae el escudo (versión línea) y la franja roja. No rotar (data-r). -->
+      <section class="frame cierre" id="cierre" data-x="7800" data-y="3600" data-cap="3" data-titulo="Gracias">
+        <div class="frame-in">
+          <div class="cierre-caja">
+            <h2>Gracias</h2>
+            <p class="lead">Preguntas y discusión</p>
+            <hr class="regla" />
+            <p class="autores"><span>Nombre Apellido</span><span>Nombre Apellido</span></p>
+            <p class="programa">Programa académico<br />Universidad Distrital</p>
+            <p class="asignatura">Asignatura · 2026</p>
+          </div>
+          <p class="cierre-lema">La universidad pública de Bogotá</p>
+          <div class="cierre-fuentes">
+            <p>Fuentes y créditos: autor, título, año (enlace).</p>
+            <p>Presione <kbd>O</kbd> para ver el recorrido completo.</p>
+          </div>
+        </div>
+        <canvas class="sabio" data-retrato="rodriguez" data-modo="glitch" data-intensidad="0.9" data-semilla="1816" aria-label="Retrato de Francisco José de Caldas"></canvas>
+        <aside class="nota">Cierre. Pulsar O para mostrar el recorrido completo mientras responden.</aside>
+      </section>
+    </div>
+  </main>
+
+  <!-- HUD -->
+  <header id="hud-top">
+    <!-- La marca no se anima, no se atenúa ni se deforma: va siempre a opacidad completa sobre blanco.
+         Se muestra la imagen que corresponde a data-marca. -->
+    <div class="marca">
+      <img class="solo-digital" src="img/ud/ud-ingenieria-color.svg" alt="UD Facultad de Ingeniería" />
+      <img class="solo-institucional" src="img/ud/escudo_linea.svg" alt="Escudo de la Universidad Distrital" />
+      <span>Asignatura · Título corto</span>
+    </div>
+    <div class="hud-centro"><span data-hud-cap></span><b data-hud-titulo></b></div>
+    <div class="hud-acciones">
+      <button data-accion="general" title="Vista general (O)">◎ vista general</button>
+      <button data-accion="notas" title="Notas (N)">✎ notas</button>
+      <button data-accion="tema" title="Tema (T)">◐</button>
+      <button data-accion="pantalla" title="Pantalla completa (F)">⛶</button>
+      <button data-accion="ayuda" title="Ayuda (?)">?</button>
+    </div>
+  </header>
+  <nav id="hud-bottom">
+    <button class="nav-btn" data-accion="anterior" aria-label="Anterior">←</button>
+    <div class="pista" data-pista></div>
+    <span class="contador" data-contador></span>
+    <button class="nav-btn" data-accion="siguiente" aria-label="Siguiente">→</button>
+  </nav>
+  <aside id="notas" hidden><span class="etq">Notas del presentador</span><p data-nota></p></aside>
+  <div id="ayuda" hidden>
+    <div class="ayuda-caja">
+      <h2>Cómo moverse</h2>
+      <ul>
+        <li><kbd>→</kbd> <kbd>espacio</kbd> rueda: siguiente paso</li>
+        <li><kbd>←</kbd>: anterior · <kbd>Inicio</kbd> <kbd>Fin</kbd>: primer y último marco</li>
+        <li><kbd>O</kbd>: vista general · clic en un marco para ir</li>
+        <li><kbd>N</kbd>: notas · <kbd>T</kbd>: tema claro/oscuro · <kbd>F</kbd>: pantalla completa</li>
+        <li><kbd>G</kbd>: abrir el guion en otra ventana</li>
+        <li><kbd>1</kbd> <kbd>2</kbd>…: ir a cada capítulo</li>
+      </ul>
+      <button data-accion="ayuda">Entendido</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/glitch.js"></script>
+</body>
+</html>

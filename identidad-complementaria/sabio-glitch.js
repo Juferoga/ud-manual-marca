@@ -86,9 +86,33 @@ function semitono(img, r, W, H, punto, tinta) {
   for (let i = 0; i < px.length; i += 4) hist[px[i]]++;
   const pct = (p) => { let n = 0, meta = (px.length / 4) * p; for (let v = 0; v < 256; v++) if ((n += hist[v]) >= meta) return v; return 255; };
   const neg = pct(0.04), papel = Math.max(neg + 30, pct(r.papel ?? 0.62));
+  const nivel = (v) => Math.min(1, Math.max(0, (v - neg) / (papel - neg))) ** 0.85;
+  // Sobre fondos oscuros el retrato va en positivo (puntos blancos donde hay luz). Para que el papel del grabado no se
+  // llene de puntos, se marca como fondo todo lo claro conectado con los bordes (relleno por inundación).
+  const positivo = tinta !== "#000000";
+  let fondoPapel = null;
+  if (positivo) {
+    const n = m.width * m.height;
+    fondoPapel = new Uint8Array(n);
+    const pila = [];
+    const claro = (j) => nivel(px[j * 4]) > 0.8;
+    for (let x = 0; x < m.width; x++) pila.push(x, (m.height - 1) * m.width + x);
+    for (let y = 0; y < m.height; y++) pila.push(y * m.width, y * m.width + m.width - 1);
+    while (pila.length) {
+      const j = pila.pop();
+      if (fondoPapel[j] || !claro(j)) continue;
+      fondoPapel[j] = 1;
+      const x = j % m.width;
+      if (x > 0) pila.push(j - 1);
+      if (x < m.width - 1) pila.push(j + 1);
+      if (j >= m.width) pila.push(j - m.width);
+      if (j < n - m.width) pila.push(j + m.width);
+    }
+  }
   const lum = (x, y) => {
-    const i = (Math.min(m.height - 1, Math.max(0, (y / k) | 0)) * m.width + Math.min(m.width - 1, Math.max(0, (x / k) | 0))) * 4;
-    return Math.min(1, Math.max(0, (px[i] - neg) / (papel - neg))) ** 0.85;
+    const j = Math.min(m.height - 1, Math.max(0, (y / k) | 0)) * m.width + Math.min(m.width - 1, Math.max(0, (x / k) | 0));
+    if (positivo) return fondoPapel[j] ? 1 : 1 - nivel(px[j * 4]); // en positivo «oscuro» = luz
+    return nivel(px[j * 4]);
   };
   const out = lienzo(W, H), cx = out.getContext("2d");
   cx.fillStyle = tinta;
@@ -97,7 +121,7 @@ function semitono(img, r, W, H, punto, tinta) {
     for (let u = -H; u < W + H; u += punto) {
       const x = (u - v) * c + W / 2, y = (u + v) * c - H / 2;
       if (x < -punto || y < -punto || x > W + punto || y > H + punto) continue;
-      // Los puntos son la sombra; sobre fondos oscuros se dibujan en blanco (efecto negativo, a propósito).
+      // Puntos más grandes donde hay más tinta (sombra sobre claro, luz sobre oscuro).
       const d = 1 - lum(x, y);
       if (d < 0.1) continue;
       cx.beginPath();

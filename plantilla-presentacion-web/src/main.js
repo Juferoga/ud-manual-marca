@@ -137,6 +137,8 @@ function mostrarPasos(f, n, animar = true) {
   // Lo que revela este paso entra igual en todos los marcos: sube y aparece, uno tras otro.
   if (nuevos.length) gsap.to(nuevos, { autoAlpha: 1, y: 0, duration: reducido ? 0 : 0.55, ease: "power3.out", stagger: reducido ? 0 : 0.08, overwrite: true });
   f.modulo?.paso?.(f.el, n);
+  // Gancho para estilos extra (src/glitch.js): qué se reveló en este paso.
+  if (animar) document.dispatchEvent(new CustomEvent("presentacion:paso", { detail: { el: f.el, n, nuevos } }));
 }
 
 // Entrada de un marco: el contenido fijo sube y aparece en cascada mientras la cámara llega.
@@ -166,6 +168,8 @@ function ir(i, { pasoInicial = 0 } = {}) {
     entrada(f, paso);
     contar(f.el);
     history.replaceState(null, "", "#" + f.id);
+    // Gancho para estilos extra (src/glitch.js): marco que llega y marco que se va.
+    document.dispatchEvent(new CustomEvent("presentacion:marco", { detail: { el: f.el, anterior: prev?.el, indice: i, total: frames.length } }));
   }
   volar(encuadre(f));
   actualizarHud();
@@ -403,14 +407,17 @@ addEventListener("resize", () => {
 function aplicarTema(t) {
   document.documentElement.dataset.theme = t;
   fondo.tema(t === "dark");
-  try { localStorage.setItem("tema", t); } catch (e) {}
+  try { localStorage.setItem(CLAVE_TEMA, t); } catch (e) {}
 }
 function alternarTema() {
   aplicarTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 }
+// El estilo glitch arranca en tema oscuro y guarda su preferencia aparte.
+const ESTILO = document.documentElement.dataset.estilo || "";
+const CLAVE_TEMA = ESTILO ? `tema-${ESTILO}` : "tema";
 let temaGuardado = null;
-try { temaGuardado = localStorage.getItem("tema"); } catch (e) {}
-aplicarTema(temaGuardado === "dark" ? "dark" : "light");
+try { temaGuardado = localStorage.getItem(CLAVE_TEMA); } catch (e) {}
+aplicarTema((temaGuardado || (ESTILO === "glitch" ? "dark" : "light")) === "dark" ? "dark" : "light");
 
 // ---------- arranque ----------
 decorar();
