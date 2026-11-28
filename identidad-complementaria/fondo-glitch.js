@@ -39,8 +39,14 @@ function ruido(semilla = 7) {
 }
 
 // Opciones de suavidad (para que el texto encima se lea): opacidad (0-1, multiplica todo el fondo), puntos
-// ("cuadro" o "circulo") y bloques (cuántos bloques en reposo).
-export function iniciarFondo(canvas, caja, { animado = true, lugares = true, cajaMapa = null, escalaTexto = 1, opacidad = 1, puntos = "cuadro", bloques: nBloques = 14 } = {}) {
+// ("cuadro" o "circulo"), bloques (cuántos bloques en reposo), opacidadBloques (tope absoluto de los bloques, por
+// ejemplo 0.15) y zonasLimpias ([{ x0, y0, x1, y1 }] en coordenadas del lienzo donde no se dibujan bloques, puntos
+// ni datos: detrás de los títulos).
+export function iniciarFondo(canvas, caja, {
+  animado = true, lugares = true, cajaMapa = null, escalaTexto = 1,
+  opacidad = 1, puntos = "cuadro", bloques: nBloques = 14, opacidadBloques = null, zonasLimpias = [],
+} = {}) {
+  const limpio = (x, y, w = 0, h = 0) => zonasLimpias.some((z) => x < z.x1 && x + w > z.x0 && y < z.y1 && y + h > z.y0);
   const cx = canvas.getContext("2d");
   const quieto = !animado || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const n2 = ruido(11);
@@ -126,7 +132,7 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
     for (let x = Math.floor(v.x0 / p) * p; x <= v.x1 + p; x += p) {
       for (let y = Math.floor(v.y0 / p) * p; y <= v.y1 + p; y += p) {
         const d = n2(x / 900 + deriva, y / 900 - deriva * 0.6) * 1.6 - 0.75;
-        if (d <= 0) continue;
+        if (d <= 0 || limpio(x, y)) continue;
         const r = Math.min(p * 0.42, d * p * 0.5);
         if (puntos === "circulo") { cx.moveTo(x + r, y); cx.arc(x, y, r, 0, Math.PI * 2); }
         else cx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -171,9 +177,11 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
       if (b.parpadeo && ((t * 12) | 0) % 3 === 0) continue;
       const a = edad < 0.12 ? edad / 0.12 : edad > 0.85 ? (1 - edad) / 0.15 : 1;
       const x = b.c * CELDA, y = b.f * CELDA, w = b.w * CELDA, h = b.h * CELDA;
-      cx.globalAlpha = Math.round(a * 4) / 4 * (oscuro ? 0.55 : 0.5) * opacidad; // aparece en escalones, no en fundido
+      if (limpio(x, y, w, h)) continue;
+      const tope = opacidadBloques ?? (oscuro ? 0.55 : 0.5) * opacidad;
+      cx.globalAlpha = Math.round(a * 4) / 4 * tope; // aparece en escalones, no en fundido
       if (b.tipo === "rojo" || b.tipo === "barra") { cx.fillStyle = ROJO; cx.fillRect(x, y, w, h); }
-      else if (b.tipo === "tinta") { cx.fillStyle = `rgb(${tinta})`; cx.globalAlpha *= 0.5; cx.fillRect(x, y, w, h); }
+      else if (b.tipo === "tinta") { cx.fillStyle = `rgb(${tinta})`; cx.globalAlpha *= opacidadBloques == null ? 0.5 : 0.8; cx.fillRect(x, y, w, h); }
       else { cx.strokeStyle = b.tipo === "marco-rojo" ? ROJO : `rgb(${tinta})`; cx.lineWidth = 2 / z * dpr; cx.strokeRect(x, y, w, h); }
     }
     cx.globalAlpha = 1;
@@ -183,7 +191,7 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
     cx.font = `600 ${11 * dpr}px Montserrat, system-ui, sans-serif`;
     for (const d of datos) {
       const edad = (t - d.nace) / d.vida;
-      if (edad < 0 || edad > 1) continue;
+      if (edad < 0 || edad > 1 || limpio(d.x - 20, d.y - 30, 260, 40)) continue;
       const X = m[0] * d.x + m[2] * d.y + m[4], Y = m[1] * d.x + m[3] * d.y + m[5];
       const n = Math.min(d.texto.length, Math.floor(edad * d.texto.length * 4));
       cx.fillStyle = ROJO; cx.fillRect(X - 7 * dpr, Y - 8 * dpr, 3 * dpr, 10 * dpr);

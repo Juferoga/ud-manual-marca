@@ -78,9 +78,9 @@ function pulsos(raiz) {
   const latido = () => {
     const el = t[(Math.random() * t.length) | 0];
     if (el) { el.classList.remove("pulso"); void el.offsetWidth; el.classList.add("pulso"); setTimeout(() => el.classList.remove("pulso"), 450); }
-    setTimeout(latido, 3500 + Math.random() * 4000);
+    setTimeout(latido, 8000 + Math.random() * 6000); // espaciados: una transmisión se mira mucho rato
   };
-  setTimeout(latido, 2500);
+  setTimeout(latido, 6000);
 }
 
 // ---------- montaje ----------
@@ -98,7 +98,7 @@ const usoMarca = () => (claro() || (escena === "cierre" && !glitch()) ? "color" 
 const marca = (clase = "") => `<img class="marca ${clase}" src="${MARCA}${e.marca === "estandar" ? "udistrital" : "ud-ingenieria"}-${usoMarca()}.svg" alt="Universidad Distrital" />`;
 
 let fondo = null, sabio = null;
-function fondoGlitch(cajaMapa, lugares = true) {
+function fondoGlitch(cajaMapa, lugares = true, zonasLimpias = []) {
   // En la escena la cámara está fija: los textos del mapa se agrandan para leerse a 1080p.
   if (!glitch()) return;
   const c = html(`<canvas id="fondo" aria-hidden="true"></canvas>`);
@@ -108,7 +108,10 @@ function fondoGlitch(cajaMapa, lugares = true) {
   // Fondo suave para que el texto se lea: puntos redondos, pocos bloques y menos opacidad (más en el claro).
   fondo = iniciarFondo(c, { x0: 0, x1: 1920, y0: 0, y1: 1080 }, {
     cajaMapa, lugares, escalaTexto: 1.7 * Math.min(innerWidth / 1920, innerHeight / 1080),
-    opacidad: claro() ? 0.35 : 0.75, puntos: "circulo", bloques: claro() ? 5 : 8,
+    // Bloques al 10-20 % y nada detrás de los títulos (zonasLimpias). La URL puede ajustar: &opacidad=0.2&bloques=0.1
+    opacidad: +(q.get("opacidad") || (claro() ? 0.25 : 0.6)),
+    opacidadBloques: +(q.get("bloques") || (claro() ? 0.12 : 0.18)),
+    puntos: "circulo", bloques: claro() ? 5 : 8, zonasLimpias,
   });
   fondo.tema(!claro());
   const cam = () => fondo.camara({ x: 960, y: 540, z: Math.min(innerWidth / 1920, innerHeight / 1080), r: 0 });
@@ -159,8 +162,9 @@ function completa(tipo) {
   raiz.append(html(`<div class="pie">${e.pie}</div>`));
   cuenta($(".cuenta", b), $(".cuenta-etq", b));
   // Inicio: el retrato del Sabio. Pausa: el recorrido de Caldas en grande a la derecha.
-  if (tipo === "pausa") fondoGlitch({ x0: 1100, y0: 220, x1: 1480, y1: 900 });
-  else { fondoGlitch(null, false); retratoSabio(e.retrato); }
+  const titulos = [{ x0: 0, y0: 200, x1: 1180, y1: 840 }, { x0: 0, y0: 0, x1: 520, y1: 180 }];
+  if (tipo === "pausa") fondoGlitch({ x0: 1100, y0: 220, x1: 1480, y1: 900 }, true, titulos);
+  else { fondoGlitch(null, false, titulos); retratoSabio(e.retrato); }
   entrar = () => { decodificar($(".antetitulo", b)); decodificar($(".titulo", b), 900); decodificar($(".subtitulo", b), 700); sabio?.reiniciar(); };
   pulsos(b);
 }
@@ -183,7 +187,7 @@ function cierre() {
   raiz.append(b);
   raiz.append(html(`<img src="${MARCA}udistrital-${claro() ? "color" : "negativo"}.svg" alt="U. Distrital" style="position:absolute;left:70px;bottom:120px;height:70px;z-index:5" />`));
   raiz.append(html(`<div class="lema">La universidad pública de Bogotá</div>`));
-  fondoGlitch(null, false);
+  fondoGlitch(null, false, [{ x0: 0, y0: 0, x1: 520, y1: 180 }, { x0: 0, y0: 260, x1: 1150, y1: 720 }, { x0: 0, y0: 860, x1: 720, y1: 1080 }]);
   retratoSabio("rodriguez");
   entrar = () => { decodificar($(".titulo", b), 1000); decodificar($(".antetitulo", b)); sabio?.reiniciar(); };
   pulsos(b);
@@ -230,7 +234,7 @@ function presentador() {
   raiz.append(html(`<div class="hueco" style="left:${C.x}px;top:${C.y}px;width:${C.w}px;height:${C.h}px"><span>Cámara</span></div>`));
   const barra = html(`<div class="barra-presentador"><b class="gt">${e.titulo}</b><span>${e.nombre} · ${e.cargo}</span></div>`);
   raiz.append(barra);
-  fondoGlitch(null, false);
+  fondoGlitch(null, false, [{ x0: 0, y0: 0, x1: 520, y1: 180 }, { x0: 0, y0: 960, x1: 1920, y1: 1080 }]);
   entrar = () => decodificar($("b", barra), 800);
   pulsos(barra);
 }
