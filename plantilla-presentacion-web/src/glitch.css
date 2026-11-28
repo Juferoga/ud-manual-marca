@@ -169,12 +169,16 @@
 :root[data-estilo="glitch"] .cierre-fuentes { left: auto; right: 80px; bottom: 26px; text-align: right; width: 560px; z-index: 2; }
 :root[data-estilo="glitch"] .cierre-lema { position: absolute; left: 80px; bottom: 40px; z-index: 2; font: italic 18px var(--sans); color: var(--g-texto-2); }
 
-/* Botón de voz: solo en el estilo glitch; activo, se llena de rojo con el volumen. */
+/* Botón de voz: solo en el estilo glitch; activo, se llena de rojo con el volumen y las ondas del ícono crecen. */
 .boton-voz { display: none; }
-:root[data-estilo="glitch"] .boton-voz { display: inline-block; }
+:root[data-estilo="glitch"] .boton-voz { display: inline-flex; align-items: center; gap: 6px; }
+.boton-voz .icono-voz { width: 17px; height: 17px; flex: none; overflow: visible; }
+.boton-voz .onda { opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity 0.2s; }
+.boton-voz.activa .onda { opacity: 1; transform: scaleY(calc(0.35 + var(--nivel, 0) * 1.3)); }
 :root[data-estilo="glitch"] #hud-top .boton-voz.activa {
-  color: #fff; border-color: var(--ud-rojo);
-  background: linear-gradient(90deg, var(--ud-rojo) calc(var(--nivel, 0) * 100%), var(--hud-bg) 0);
+  /* Activo: borde y texto rojos (legibles en los dos temas) y una barra de volumen abajo. */
+  color: var(--ud-rojo); border-color: var(--ud-rojo);
+  background: linear-gradient(90deg, var(--ud-rojo) calc(var(--nivel, 0) * 100%), transparent 0) left bottom / 100% 3px no-repeat, var(--hud-bg);
 }
 
 /* ---------- Efectos ---------- */

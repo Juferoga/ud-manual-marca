@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" role="img" aria-label="Voz">
+  <title>Voz</title>
+  <!-- Cápsula: el mismo gesto redondeado del contenedor de la marca UD. -->
+  <rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/>
+  <!-- Soporte y base, con trazo recto. -->
+  <path d="M5 11.5a7 7 0 0 0 14 0"/>
+  <path d="M12 18.5V21.5M8.5 21.5h7"/>
+  <!-- Ondas: se encienden cuando la voz está activa. -->
+  <path class="onda" d="M1.5 9v5M22.5 9v5"/>
+</svg>

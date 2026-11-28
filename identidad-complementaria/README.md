@@ -72,7 +72,8 @@ fondo.audio(mic);
 mic.cerrar();
 ```
 
-En la presentación glitch se activa con el botón «🎙 voz» o la tecla `M`.
+En la presentación glitch se activa con el botón «voz» o la tecla `M`. El ícono es propio:
+`marca-digital/iconos/voz.svg` (cápsula con el gesto del contenedor UD y ondas que se encienden con la voz).
 
 ### Fondo
 

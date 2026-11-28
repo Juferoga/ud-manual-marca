@@ -66,6 +66,7 @@ export function iniciarFondo(canvas, caja, { animado = true } = {}) {
     cx.clearRect(0, 0, W, H);
     const z = cam.z * dpr;
     // Con poco zoom la retícula se aclara: solo una de cada 2, 4, 8... líneas, para que nunca quede más tupida de ~28 px.
+    if (!(z > 0) || !W || !H) return; // sin zoom todavía: el bucle de abajo no terminaría
     let paso = PASO;
     while (paso * z < 28 * dpr) paso *= 2;
     const brazo = 3 * dpr;

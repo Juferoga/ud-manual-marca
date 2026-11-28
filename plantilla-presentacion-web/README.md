@@ -33,7 +33,7 @@ recorrido. `glitch.html` es `data-marca="digital"` más `data-estilo="glitch"`, 
 - El lienzo de fondo es `src/sabio/fondo-glitch.js`: la misma retícula, una niebla de semitono que se desplaza, bloques
   que se encienden y apagan en celdas, datos sueltos, el recorrido de Caldas (Popayán 1768 → Quito 1802 → Santafé 1805,
   con coordenadas reales) y cortes horizontales que se intensifican mientras la cámara vuela.
-- **Voz** (botón «🎙 voz» o tecla `M`): los retratos y el fondo reaccionan al micrófono; los picos de voz disparan
+- **Voz** (botón «voz», con el ícono de `../marca-digital/iconos/voz.svg`, o tecla `M`): los retratos y el fondo reaccionan al micrófono; los picos de voz disparan
   ráfagas. El audio no se graba ni sale del navegador.
 - `src/sabio/` son copias de `../identidad-complementaria/` (Sabio, fondo, micrófono, datos e hipsómetro) y
   `public/img/escenas/` las escenas: `npm run sincronizar` las actualiza.

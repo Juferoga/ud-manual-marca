@@ -160,7 +160,7 @@ if (!reducido) {
   setTimeout(latido, 3000);
 }
 
-// ---------- voz: botón «🎙 voz» o tecla M ----------
+// ---------- voz: botón «voz» (ícono propio) o tecla M ----------
 // Con el micrófono abierto, los retratos y el fondo suben la interferencia con el volumen y los picos de voz
 // disparan ráfagas. El audio no se graba ni sale del navegador.
 const botonVoz = document.querySelector('[data-accion="voz"]');

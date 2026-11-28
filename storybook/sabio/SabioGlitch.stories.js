@@ -2,6 +2,9 @@ import { crearSabio, RETRATOS } from "../../identidad-complementaria/sabio-glitc
 import { abrirMicrofono, microfonoAbierto } from "../../identidad-complementaria/microfono.js";
 import { html } from "../marca.js";
 
+// Ícono propio de voz (marca-digital/iconos/voz.svg); las ondas se encienden mientras escucha.
+const VOZ = '<svg class="icono-voz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0"/><path d="M12 18.5V21.5M8.5 21.5h7"/><path class="onda" d="M1.5 9v5M22.5 9v5"/></svg>';
+
 // Storybook empaqueta el módulo: los retratos se sirven aparte en identidad-complementaria/retratos/.
 const BASE = "identidad-complementaria/retratos/";
 const FONDOS = { Transparente: "transparent", Blanco: "#FFFFFF", Negro: "#000000", Rojo: "#E4032E" };
@@ -16,7 +19,7 @@ let actual = null;
  * - **sutil**: sincroniza y los bloques derivan despacio, sin ráfagas. Para fondos de presentación.
  * - **guia**: la composición quieta, como en la guía.
  *
- * Con **🎙 Reaccionar a la voz** el retrato sube la interferencia con el volumen y los picos de voz disparan ráfagas
+ * Con **Reaccionar a la voz** el retrato sube la interferencia con el volumen y los picos de voz disparan ráfagas
  * (el audio no se graba ni sale del navegador).
  *
  * Retratos antiguos en dominio público (créditos en `identidad-complementaria/retratos/CREDITOS.md`). Es un
@@ -57,7 +60,7 @@ export default {
         <button class="ud-copiar" data-a="reiniciar">Repetir sincronización</button>
         <button class="ud-copiar" data-a="png">Descargar PNG</button>
         <button class="ud-copiar" data-a="video">Grabar video (6 s)</button>
-        <button class="ud-copiar" data-a="voz">🎙 Reaccionar a la voz</button>
+        <button class="ud-copiar boton-voz-sb" data-a="voz">${VOZ}<span>Reaccionar a la voz</span></button>
       </div></div>`);
     const canvas = el.querySelector("canvas");
     const listo = crearSabio(canvas, {
@@ -65,19 +68,20 @@ export default {
       bloques: a.bloques, fondo: FONDOS[a.fondo], datos: a.datos, hud: a.hud, semilla: a.semilla,
     }).then((s) => (actual = s));
     el.addEventListener("click", async (e) => {
-      const accion = e.target.dataset?.a;
+      const boton = e.target.closest("[data-a]");
+      const accion = boton?.dataset.a;
       if (!accion) return;
       const s = await listo;
       if (accion === "voz") {
         const mic = microfonoAbierto();
-        if (mic) { mic.cerrar(); s.configurar({ audio: null }); e.target.textContent = "🎙 Reaccionar a la voz"; }
-        else { s.configurar({ audio: await abrirMicrofono() }); e.target.textContent = "🎙 Escuchando… (clic para parar)"; }
+        if (mic) { mic.cerrar(); s.configurar({ audio: null }); boton.classList.remove("activa"); boton.querySelector("span").textContent = "Reaccionar a la voz"; }
+        else { s.configurar({ audio: await abrirMicrofono() }); boton.classList.add("activa"); boton.querySelector("span").textContent = "Escuchando… (clic para parar)"; }
       }
       if (accion === "recomponer") s.recomponer();
       if (accion === "reiniciar") s.reiniciar();
       if (accion === "png") Object.assign(document.createElement("a"), { href: s.png(), download: `sabio-${a.retrato}.png` }).click();
       if (accion === "video") {
-        const b = e.target;
+        const b = boton;
         const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
         const partes = [];
         rec.ondataavailable = (ev) => partes.push(ev.data);

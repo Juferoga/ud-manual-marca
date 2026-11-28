@@ -110,6 +110,8 @@ export function iniciarFondo(canvas, caja, {
     cx.clearRect(0, 0, W, H);
     cx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
     const z = cam.z * dpr;
+    // Sin tamaño de ventana o sin zoom todavía (z = 0): no hay nada que pintar y los bucles de abajo no terminarían.
+    if (!(z > 0) || !W || !H) return;
     const v = vista();
     const margen = CELDA * 2;
 
