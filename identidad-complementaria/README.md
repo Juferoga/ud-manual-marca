@@ -106,6 +106,17 @@ python3 herramientas/exportar_png.py                    # juego de retratos de l
 python3 herramientas/exportar_png.py sabio.png 'retrato=rodriguez&fondo=%23000000&modo=glitch&ms=2600&ancho=1080&alto=1350'
 ```
 
+## Publicar una versión nueva
+
+La 0.2.0 se publicó a mano (`npm publish --access public`, con la passkey). Las siguientes salen solas con GitHub
+Actions (`.github/workflows/npm.yml`, Trusted Publishing: sin tokens):
+
+1. Subir `version` en `package.json` y hacer commit.
+2. `git tag -a sabio-glitch-v0.3.0 -m "sabio-glitch 0.3.0" && git push --follow-tags`
+
+Requiere, una sola vez, configurar en npmjs.com → `sabio-glitch` → *Settings* → **Trusted Publisher**: GitHub Actions,
+`Juferoga` / `ud-manual-marca`, workflow `npm.yml`.
+
 ## Licencia
 
 Código: GPL-2.0 (la del repositorio de la maestría). Retratos: dominio público. La marca, los símbolos y la guía

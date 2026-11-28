@@ -1,0 +1,43 @@
+# Publica sabio-glitch (identidad-complementaria/) en npm con Trusted Publishing: sin tokens ni 2FA en el flujo,
+# GitHub demuestra ante npm (OIDC) que la publicación sale de este repositorio y de este workflow.
+#
+# Solo corre al subir una etiqueta sabio-glitch-vX.Y.Z que coincida con la versión de package.json:
+#   1. subir "version" en identidad-complementaria/package.json y hacer commit
+#   2. git tag -a sabio-glitch-v0.3.0 -m "sabio-glitch 0.3.0" && git push --follow-tags
+#
+# Configuración única en npmjs.com (después de la primera publicación manual):
+#   sabio-glitch → Settings → Trusted Publisher → GitHub Actions
+#   Organización o usuario: Juferoga · Repositorio: ud-manual-marca · Workflow: npm.yml
+name: Publicar sabio-glitch en npm
+
+on:
+  push:
+    tags: ["sabio-glitch-v*"]
+
+permissions:
+  contents: read
+  id-token: write # necesario para Trusted Publishing (OIDC) y la procedencia
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: identidad-complementaria
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm reciente (Trusted Publishing pide 11.5.1 o posterior)
+        run: npm install -g npm@latest
+      - name: La etiqueta coincide con la versión del paquete
+        run: |
+          etiqueta="${GITHUB_REF_NAME#sabio-glitch-v}"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$etiqueta" != "$version" ]; then
+            echo "La etiqueta ($etiqueta) no coincide con package.json ($version)"; exit 1
+          fi
+      - name: Publicar
+        run: npm publish --access public
