@@ -1,0 +1,20 @@
+{
+  "name": "ud-manual-marca",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Manual de marca de la Universidad Distrital (escudo y marca U. Distrital 2026) con Storybook",
+  "scripts": {
+    "prestorybook": "node storybook/preparar.mjs",
+    "storybook": "storybook dev -p 6006",
+    "prebuild-storybook": "node storybook/preparar.mjs",
+    "build-storybook": "storybook build -o storybook-static"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/html-vite": "^10.6.9",
+    "remark-gfm": "^4.0.1",
+    "storybook": "^10.6.9",
+    "vite": "^7.3.8"
+  }
+}

@@ -1,0 +1,429 @@
+/* =====================================================================================
+   Plantilla de presentación web de la Universidad Distrital (manual de imagen + beamerthemeUD.sty).
+   Dos marcas, según <html data-marca="…">:
+   - digital (por defecto): Guía de imagen digital 2026. Marco blanco con la marcación de la facultad arriba a la
+     izquierda, Montserrat y Lato, rojo #E4032E; el programa va en texto al pie. Bloque al final de este archivo.
+   - institucional: manual de 2016, descrito a continuación.
+   Cada marco institucional es una diapositiva UD de 16:9 con los fondos oficiales de la plantilla:
+   - portada   → portada_base.jpg (panel rojo con el escudo invertido, panel blanco, flechas)
+   - contenido → fondo_contenido.jpg (foto arriba a la izquierda, línea roja vertical, edificio en línea)
+   - cierre    → cierre_base.jpg (escudo versión línea, franja roja, tarjeta «Gracias»)
+   Títulos en Cambria bold sable con subtítulo Cambria bold rojo; texto en Times New Roman (Caladea y Tinos son sus
+   equivalentes libres con las mismas métricas). Source Sans 3 solo en los controles de la interfaz.
+   Escala: 1 cm de la plantilla beamer (16 × 9 cm) = 100 px del marco (1600 × 900).
+   Los marcos son claros en los dos temas; el tema oscuro solo oscurece el lienzo de alrededor y el HUD.
+   ===================================================================================== */
+:root {
+  /* Paleta heráldica (manual de imagen, design.md) */
+  --ud-rojo: #ED3237;      /* gules */
+  --ud-rojo-osc: #A61C22;  /* UDDarkRed */
+  --ud-oro: #B49739;       /* oro */
+  --ud-oro-texto: #8C7424; /* oro oscurecido para texto sobre blanco (contraste) */
+  --ud-azur: #1291C0;      /* azur */
+  --ud-verde: #00A859;     /* sinople */
+  --ud-verde-osc: #047857; /* UDDarkGreen */
+  --ud-plata: #98999A;     /* plata */
+  --ud-sable: #373435;     /* sable */
+  --ud-gris: #64748B;      /* UDSilver */
+  --ud-claro: #F8FAFC;     /* UDLightGray */
+  --ud-borde: #CBD5E1;     /* UDBorder */
+  --ud-rojo-suave: #FDECEC;
+  /* Colores de los capítulos, agenda, pasos y barras (main.js y fondo.js los leen) */
+  --cap-1: var(--ud-azur);
+  --cap-2: var(--ud-oro);
+  --cap-3: var(--ud-verde);
+  --cap-4: var(--ud-rojo);
+
+  /* Dentro de los marcos (siempre claros) */
+  --superficie: var(--ud-claro);
+  --borde: #E2E8F0;
+  --texto: var(--ud-sable);
+  --texto-2: #4A4647;
+  --muted: var(--ud-gris);
+  --linea: var(--ud-plata);
+  --sombra: rgba(55, 52, 53, 0.22);
+
+  /* Lienzo y HUD (lo único que cambia con el tema) */
+  --bg: #ECEEF1;
+  --hud-bg: #ffffff;
+  --hud-borde: var(--ud-borde);
+  --hud-texto: var(--ud-sable);
+  --flotante: #ffffff;
+  --zona-fondo: #ffffff;
+  --zona-fondo-op: 0.16;
+  --zona-borde: var(--ud-borde);
+  --zona-texto: var(--ud-sable);
+
+  --titulo: Cambria, Caladea, "Cambria Math", Georgia, serif;
+  --sans: "Times New Roman", Tinos, Times, serif;
+  --ui: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: Cousine, "Courier New", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #1F1D1E;
+  --hud-bg: #2A2829;
+  --hud-borde: #4A4647;
+  --hud-texto: #EEECEB;
+  --flotante: #2A2829;
+  --zona-fondo-op: 0.035;
+  --zona-borde: #4A4647;
+  --zona-texto: #E4E2E2;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--texto); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+button { font: inherit; font-family: var(--ui); color: inherit; cursor: pointer; }
+/* Lo que se puede tocar (botones, HUD, ayuda) va en sans-serif para distinguirlo del contenido. */
+.hud-centro, .hud-centro b, .hud-centro [data-hud-cap], .marca span, .contador, kbd, #notas, #notas .etq, .ayuda-caja, .ayuda-caja > button, [data-ir] { font-family: var(--ui) !important; }
+a { color: var(--ud-azur); }
+code { font-family: var(--mono); font-size: 0.84em; background: #EEF2F6; padding: 0.04em 0.32em; border-radius: 4px; color: var(--texto); }
+kbd { font-family: var(--mono); font-size: 0.78em; border: 1px solid var(--ud-borde); border-bottom-width: 2px; border-radius: 4px; padding: 0.05em 0.42em; margin: 0 0.1em; background: var(--ud-claro); color: var(--ud-sable); }
+
+#fondo { position: fixed; pointer-events: none; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+#stage { position: fixed; inset: 0; z-index: 2; overflow: hidden; touch-action: none; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#world.moviendo { will-change: transform; }
+
+/* La interfaz pesa menos que la diapositiva: algo translúcida siempre y casi transparente mientras la cámara vuela.
+   La marca (escudo) queda fuera: el escudo no se atenúa, no se anima ni se deforma. */
+#hud-top > :not(.marca), #hud-bottom { opacity: 0.82; transition: opacity 0.35s ease; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#hud-top > :not(.marca):hover, #hud-bottom:hover { opacity: 1; }
+body.en-vuelo #hud-top > :not(.marca), body.en-vuelo #hud-bottom { opacity: 0.22; transition-duration: 0.2s; }
+
+/* ---------- Lienzo: zonas de capítulo y recorrido (filetes rojos finos, como en la plantilla) ---------- */
+#ruta { position: absolute; overflow: visible; pointer-events: none; left: 0; top: 0; width: 1px; height: 1px; }
+#ruta .zona { fill: var(--zona-fondo); fill-opacity: var(--zona-fondo-op); stroke: var(--zona-borde); stroke-width: 4; }
+#ruta .zona-filete { fill: none; stroke: var(--ud-rojo); stroke-width: 4; stroke-opacity: 0.75; }
+#ruta .zona-nombre { font-family: var(--titulo); font-size: 190px; font-weight: 700; fill: var(--zona-texto); fill-opacity: 0.62; }
+#ruta .zona-sub { font-family: var(--titulo); font-size: 110px; font-weight: 700; fill: var(--ud-rojo); }
+#ruta .tramo { fill: none; stroke: var(--ud-rojo); stroke-width: 9; stroke-linecap: square; stroke-linejoin: miter; stroke-opacity: 0.85; }
+body.vista-general #ruta .zona-nombre { fill-opacity: 0.85; }
+
+/* ---------- Marcos: diapositivas UD ---------- */
+.frame {
+  position: absolute; width: 1600px; height: 900px; left: 0; top: 0;
+  background: #fff url("./img/ud/fondo_contenido.jpg") 0 0 / 100% 100% no-repeat;
+  box-shadow: 0 1px 2px rgba(55, 52, 53, 0.14), 0 26px 60px -38px rgba(55, 52, 53, 0.5);
+  outline: 14px solid transparent; outline-offset: 14px;
+  transition: outline-color 0.3s;
+  cursor: pointer; overflow: hidden; color: var(--texto);
+}
+:root[data-theme="dark"] .frame { box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75); }
+.frame.activo { cursor: default; }
+body.vista-general .frame:hover, body.vista-general .frame.activo { outline-color: var(--ud-rojo); }
+.frame > .nota { display: none; }
+
+/* Área de texto: libra la foto, el bloque rojo y la línea roja vertical (margen izquierdo 3 cm de la plantilla). */
+.frame-in { position: absolute; inset: 0; padding: 44px 80px 66px 300px; display: flex; flex-direction: column; gap: 20px; }
+.frame-in:not(.dividido) > .titulo-marco + * { margin-top: auto; }
+.frame-in:not(.dividido) > :last-child { margin-bottom: auto; }
+/* Dos columnas: título arriba a todo el ancho, texto a la izquierda y gráfico o imagen a la derecha. */
+.frame-in.dividido { display: grid; grid-template-columns: 0.92fr 1.08fr; grid-template-rows: auto minmax(0, 1fr); column-gap: 48px; row-gap: 18px; align-items: center; }
+.frame-in.dividido > .titulo-marco { grid-column: 1 / -1; align-self: start; }
+.frame-in.dividido > .texto { display: flex; flex-direction: column; gap: 16px; }
+.frame-in.dividido > .lienzo { align-self: stretch; }
+
+/* Folio «n / N» abajo a la derecha, como el footline de la plantilla. */
+.folio { position: absolute; right: 64px; bottom: 26px; font-family: var(--sans); font-size: 20px; color: var(--ud-gris); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+h1, h2, h3 { margin: 0; font-family: var(--titulo); font-weight: 700; color: var(--texto); }
+h2 { font-size: 52px; line-height: 1.08; }
+h3 { font-size: 27px; line-height: 1.15; }
+p { margin: 0; font-size: 23px; line-height: 1.4; color: var(--texto-2); }
+p b, li b, td b { color: var(--texto); font-weight: 700; }
+.lead { font-size: 27px; color: var(--texto); line-height: 1.38; }
+.muted { color: var(--muted); font-size: 19px; }
+.pie { font-size: 18px; color: var(--muted); margin-top: 4px; }
+
+/* Título del marco (\insertframetitle) + subtítulo rojo (\insertframesubtitle). */
+.titulo-marco { display: flex; flex-direction: column; gap: 6px; }
+.titulo-marco h2 { max-width: 1180px; }
+.kicker { margin: 0; font-family: var(--titulo); font-weight: 700; font-size: 25px; line-height: 1.2; color: var(--ud-rojo); }
+
+/* Tarjetas: borde #CBD5E1, radio pequeño, título Cambria bold de color (\UDCard + \cardtitle). */
+.tarjeta { --tc: var(--texto); background: rgba(255, 255, 255, 0.95); border: 1.5px solid var(--ud-borde); border-radius: 8px; padding: 16px 24px 18px; }
+.tarjeta h3 { margin-bottom: 6px; color: var(--tc); }
+.tarjeta p { font-size: 21px; }
+.tarjeta.azul { --tc: var(--ud-azur); }
+.tarjeta.rojo { --tc: var(--ud-rojo); border-color: #F49497; background: var(--ud-claro); }
+.tarjeta.verde { --tc: var(--ud-verde-osc); }
+.tarjeta.oro { --tc: var(--ud-oro-texto); border-color: #D9CB9C; }
+.tarjeta ol { margin: 4px 0 0; padding-left: 28px; font-size: 22px; line-height: 1.45; color: var(--texto-2); }
+.tarjeta ol li + li { margin-top: 8px; }
+.tarjeta ol li::marker, ol.mini-conceptos li::marker { font-family: var(--titulo); font-weight: 700; color: var(--ud-rojo); }
+/* Recuadro de concepto o definición, con filete rojo a la izquierda. */
+.concepto { background: var(--ud-claro); border: 1.5px solid var(--ud-borde); border-left: 5px solid var(--ud-rojo); border-radius: 8px; padding: 12px 22px 14px; }
+.concepto .etq { display: block; font-family: var(--titulo); font-weight: 700; font-size: 21px; color: var(--ud-rojo); margin-bottom: 2px; }
+.concepto p { font-size: 21px; }
+.dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.tres-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.tres-col .tarjeta { min-height: 260px; display: flex; flex-direction: column; gap: 6px; }
+.tres-col .tarjeta .pie { margin-top: auto; }
+
+/* Listas con viñeta ▶ roja (itemize de la plantilla). */
+ul.mini-conceptos { list-style-type: "▶  "; }
+ul.mini-conceptos li::marker { color: var(--ud-rojo); font-size: 0.7em; }
+.mini-conceptos { margin: 0; padding-left: 30px; font-size: 23px; line-height: 1.42; color: var(--texto-2); display: grid; gap: 8px; }
+
+/* ---------- Portada (\UDportada) ---------- */
+/* El fondo ya trae el escudo invertido sobre el panel rojo: no se pone otro escudo encima ni se rota el marco. */
+.frame.portada { background-image: url("./img/ud/portada_base.jpg"); }
+.portada .frame-in { inset: auto; left: 806px; top: 238px; width: 530px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.portada .frame-in > :last-child { margin-bottom: 0; }
+.titulo-grande { font-family: var(--titulo); font-size: 41px; line-height: 1.1; font-weight: 700; color: var(--ud-sable); }
+.titulo-grande .linea { display: block; }
+.portada .kicker { font-size: 20px; margin-top: 4px; }
+.regla { border: 0; height: 3px; background: var(--ud-rojo); margin: 6px 0 4px; width: 100%; }
+.autores { font-family: var(--titulo); font-weight: 700; font-size: 22px; color: var(--ud-sable); line-height: 1.3; display: flex; flex-direction: column; }
+.autores small { font-family: var(--sans); font-weight: 400; color: var(--ud-gris); font-size: 19px; margin-left: 6px; }
+.programa, .docente, .anio { font-size: 18.5px; line-height: 1.3; color: var(--ud-sable); }
+.anio { color: var(--ud-azur); }
+/* Logo del programa (opcional): se quita el <img> si no aplica. */
+.logo-programa { position: absolute; right: 270px; bottom: 236px; height: 46px; }
+.como-navegar { position: absolute; right: 237px; bottom: 34px; display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 16px; font-size: 16px; color: var(--ud-sable); background: rgba(255, 255, 255, 0.92); border: 1px solid var(--ud-borde); border-radius: 6px; font-family: var(--ui); }
+
+/* ---------- Cierre (\UDcierre) ---------- */
+.frame.cierre { background-image: url("./img/ud/cierre_base.jpg"); }
+.cierre .frame-in { padding: 0; display: block; }
+.cierre-caja { position: absolute; left: 1120px; top: 432px; transform: translate(-50%, -50%); width: 660px; padding: 40px 48px 42px; text-align: center; background: rgba(255, 255, 255, 0.95); border: 1.5px solid var(--ud-borde); border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cierre-caja h2 { font-size: 66px; line-height: 1; color: var(--ud-rojo); }
+.cierre-caja .lead { font-family: var(--titulo); font-weight: 700; font-size: 38px; color: var(--ud-sable); margin-top: 6px; }
+.cierre-caja .regla { width: 420px; height: 4px; margin: 18px 0 14px; }
+.cierre-caja .autores { font-size: 30px; align-items: center; line-height: 1.25; }
+.cierre-caja .programa { font-size: 26px; margin-top: 4px; }
+.cierre-caja .asignatura { font-size: 24px; color: var(--ud-gris); }
+.cierre-fuentes { position: absolute; left: 28px; top: 588px; width: 334px; text-align: right; display: grid; gap: 10px; }
+.cierre-fuentes p { font-size: 14.5px; line-height: 1.35; color: var(--ud-gris); overflow-wrap: anywhere; }
+
+/* ---------- Portadas de capítulo ---------- */
+.capitulo .frame-in { padding: 64px 80px 60px 300px; gap: 14px; }
+.capitulo .frame-in > :last-child { margin-bottom: 0; }
+.cap-num { position: absolute; right: 80px; top: 34px; margin: 0; font-family: var(--titulo); font-weight: 700; font-size: 210px; line-height: 1; color: #E5E9EF; letter-spacing: -0.02em; }
+.cap-titulo { font-size: 108px; line-height: 1; margin-top: 70px; }
+.capitulo .lead { font-family: var(--titulo); font-weight: 700; font-size: 36px; color: var(--ud-rojo); }
+.capitulo .lead::after { content: ""; display: block; width: 200px; height: 4px; background: var(--ud-rojo); margin-top: 22px; }
+
+/* Distintivo de capítulo: cuadro con el número en el color del capítulo (--linea) + nombre. */
+.distintivo { display: inline-flex; align-items: center; gap: 16px; background: #fff; border: 1.5px solid var(--ud-borde); border-radius: 6px; padding: 6px 22px 6px 6px; font-family: var(--titulo); font-weight: 700; font-size: 26px; color: var(--ud-sable); width: fit-content; }
+.distintivo .num { display: inline-grid; place-items: center; width: 50px; height: 50px; border-radius: 4px; background: var(--linea); font-size: 30px; font-weight: 700; color: #fff; }
+.distintivo small { font-family: var(--sans); font-weight: 400; color: var(--ud-gris); font-size: 16px; letter-spacing: 0.12em; }
+
+/* Marcos del capítulo (los agrega main.js): cajas de pasos con flechas rojas (estilo tikz «paso/flecha»). */
+.linea-cap { position: absolute; left: 300px; right: 80px; bottom: 74px; display: flex; flex-wrap: wrap; gap: 8px 38px; }
+.linea-cap-etq { flex-basis: 100%; margin: 0; font-family: var(--titulo); font-weight: 700; font-size: 19px; color: var(--ud-gris); }
+.linea-cap .est { flex: 1 1 0; min-width: 0; position: relative; display: grid; place-items: center; min-height: 64px; padding: 8px 10px; background: #fff; border: 1.5px solid var(--ud-borde); border-radius: 6px; text-align: center; }
+.linea-cap .est span { font-family: var(--sans); font-size: 18px; line-height: 1.2; color: var(--texto); }
+.linea-cap .est:not(:last-child)::after, .parada-agenda:not(:last-child)::after, .proceso > :not(:last-child)::after {
+  content: ""; position: absolute; right: -33px; top: 50%; width: 28px; height: 14px; margin-top: -7px;
+  background: var(--ud-rojo);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h19' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M17 1.5 27 7 17 12.5z'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h19' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M17 1.5 27 7 17 12.5z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* ---------- Cifras grandes (contadores) ---------- */
+.cifras { display: flex; gap: 44px; margin-top: 18px; }
+.cifras div { display: flex; flex-direction: column; gap: 6px; border-left: 3px solid var(--ud-rojo); padding-left: 16px; }
+.cifras b { font-family: var(--titulo); font-weight: 700; font-size: 58px; line-height: 1; color: var(--texto); font-variant-numeric: tabular-nums; }
+.cifras b small { font-size: 0.45em; color: var(--muted); }
+.cifras span { font-size: 20px; color: var(--muted); line-height: 1.3; }
+/* Variante grande para un marco dedicado a cifras. */
+.cifras.grandes { gap: 56px; flex-wrap: wrap; }
+.cifras.grandes div { border-left-width: 5px; padding: 8px 0 8px 22px; }
+.cifras.grandes b { font-size: 76px; }
+.cifras.grandes span { font-size: 21px; }
+
+/* ---------- Agenda ---------- */
+.paradas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 40px; }
+.parada-agenda { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 24px 14px 22px; background: #fff; border: 1.5px solid var(--ud-borde); border-radius: 8px; min-height: 250px; }
+.parada-agenda i { width: 54px; height: 54px; border-radius: 4px; background: var(--c); display: grid; place-items: center; font-style: normal; font-family: var(--titulo); font-weight: 700; color: #fff; font-size: 28px; }
+.parada-agenda b { font-family: var(--titulo); font-weight: 700; font-size: 28px; color: var(--texto); }
+.parada-agenda small { font-size: 19px; color: var(--muted); line-height: 1.3; }
+.parada-agenda:last-child { background: var(--ud-claro); }
+
+/* ---------- Paso a paso: proceso en cajas con flechas ---------- */
+.proceso { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 40px; }
+.proceso > div { position: relative; background: #fff; border: 1.5px solid var(--ud-borde); border-top: 5px solid var(--c, var(--ud-rojo)); border-radius: 8px; padding: 18px 20px 20px; min-height: 230px; display: flex; flex-direction: column; gap: 8px; }
+.proceso h3 { font-size: 26px; }
+.proceso p { font-size: 20px; }
+.proceso .n { font-family: var(--titulo); font-weight: 700; font-size: 18px; color: var(--ud-gris); letter-spacing: 0.08em; }
+
+/* ---------- Lienzos interactivos (canvas, 3D): opcionales ---------- */
+.lienzo { position: relative; width: 100%; height: 100%; min-height: 560px; border-radius: 8px; overflow: hidden; background: var(--ud-claro); border: 1.5px solid var(--ud-borde); }
+.lienzo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- Código ---------- */
+.codigo { margin: 0; font-family: var(--mono); font-size: 18px; line-height: 1.55; background: var(--ud-claro); border: 1.5px solid var(--ud-borde); border-radius: 8px; padding: 16px 22px; color: var(--texto); overflow: hidden; }
+.codigo code { display: block; background: none; padding: 0; font-size: inherit; border-radius: 0; }
+.codigo .k { color: var(--ud-rojo-osc); font-weight: 700; } .codigo .c { color: var(--ud-gris); } .codigo .s { color: var(--ud-verde-osc); } .codigo .n { color: #0E6F94; }
+
+/* ---------- Gráficos SVG ---------- */
+.grafico { width: 100%; position: relative; }
+.frame-in.dividido > .grafico { background: rgba(255, 255, 255, 0.9); border: 1.5px solid var(--ud-borde); border-radius: 8px; padding: 18px 22px 10px; }
+.grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+svg text { font-family: var(--sans); fill: var(--texto-2); }
+svg .t-fuerte { fill: var(--texto); font-weight: 700; }
+svg .t-titulo { font-family: var(--titulo); font-weight: 700; fill: var(--texto); }
+svg .eje-linea { stroke: var(--ud-plata); stroke-width: 1.5; }
+svg .rejilla { stroke: var(--borde); stroke-width: 1; }
+/* Barras del módulo de ejemplo (src/modulos.js): cada una lleva su color heráldico en --c. */
+.barra rect { fill: var(--c, var(--ud-azur)); transition: opacity 0.35s; }
+.barra.apagada rect { opacity: 0.22; }
+.barra text { transition: opacity 0.35s; }
+.barra.apagada text { opacity: 0.4; }
+
+/* ---------- HUD: institucional y discreto ---------- */
+#hud-top { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; pointer-events: none; gap: 16px; }
+#hud-top > * { pointer-events: auto; }
+#hud-top button, #hud-bottom button { background: var(--hud-bg); border: 1px solid var(--hud-borde); border-radius: 6px; padding: 6px 12px; font-size: 15px; font-weight: 600; color: var(--hud-texto); font-family: var(--ui); }
+#hud-top button:hover, #hud-bottom button:hover { border-color: var(--ud-rojo); color: var(--ud-rojo); }
+/* La marca va siempre sobre blanco: el escudo en versión línea se lee sobre fondo claro. */
+.marca { display: flex; align-items: center; gap: 10px; font-family: var(--titulo); font-weight: 700; font-size: 16px; color: var(--ud-sable); background: #fff; border: 1px solid var(--ud-borde); border-left: 4px solid var(--ud-rojo); border-radius: 6px; padding: 4px 14px 4px 8px; }
+.marca img { height: 34px; width: auto; display: block; }
+.hud-centro { padding: 5px 18px; border-radius: 6px; background: var(--hud-bg); border: 1px solid var(--hud-borde); display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; }
+.hud-centro [data-hud-cap] { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; color: var(--ud-rojo); }
+.hud-centro [data-hud-cap]::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--linea-actual, var(--ud-plata)); }
+.hud-centro b { color: var(--hud-texto); font-weight: 700; font-size: 16px; white-space: pre; }
+.hud-acciones { display: flex; gap: 6px; }
+
+/* Barra inferior: una línea continua con una parada por marco; el avance en rojo UD. */
+#hud-bottom { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; align-items: center; gap: 14px; width: min(920px, calc(100vw - 32px)); padding: 5px 8px; border-radius: 6px; background: var(--hud-bg); border: 1px solid var(--hud-borde); }
+#hud-bottom button { border-color: transparent; background: transparent; }
+.nav-btn { flex: none; width: 36px; height: 34px; padding: 0 !important; font-size: 18px !important; }
+.pista { flex: 1; height: 30px; position: relative; margin: 0 6px; }
+.pista .linea, .pista .relleno { position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; }
+.pista .linea { right: 0; background: #DCE2E9; }
+:root[data-theme="dark"] .pista .linea { background: #4A4647; }
+.pista .relleno { width: 0; background: var(--ud-rojo); transition: width 0.6s cubic-bezier(.32, .72, 0, 1); }
+.pista .parada { position: absolute; top: 50%; width: 7px; height: 7px; padding: 0 !important; border: 0 !important; border-radius: 50% !important; transform: translate(-50%, -50%); background: #C3CBD5 !important; z-index: 1; transition: background 0.4s, transform 0.2s; }
+.pista .parada::after { content: ""; position: absolute; inset: -9px -5px; }
+.pista .parada:hover { transform: translate(-50%, -50%) scale(1.5); }
+.pista .parada.inicio-cap { width: 3px; height: 15px; border-radius: 1px !important; }
+.pista .parada.pasada { background: var(--ud-rojo) !important; }
+.pista .parada.aqui { width: 13px; height: 13px; border-radius: 50% !important; background: #fff !important; box-shadow: inset 0 0 0 3px var(--ud-rojo); }
+.marcador-hud { position: absolute; left: 0; top: -1px; width: 12px; height: 8px; margin-left: -6px; pointer-events: none; z-index: 2; }
+.marcador-hud svg { width: 12px; height: 8px; display: block; }
+.marcador-hud svg * { fill: var(--ud-rojo); }
+.contador { font-size: 16px; color: var(--ud-gris); min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .contador { color: var(--ud-plata); }
+
+#notas { position: fixed; right: 18px; bottom: 74px; z-index: 11; width: min(440px, calc(100vw - 36px)); background: var(--flotante); border: 1px solid var(--hud-borde); border-top: 4px solid var(--ud-rojo); border-radius: 6px; box-shadow: 0 12px 32px -16px var(--sombra); padding: 14px 20px 16px; }
+#notas .etq { display: block; font-weight: 700; font-size: 16px; color: var(--ud-rojo); margin-bottom: 4px; }
+#notas p[data-nota] { font-size: 17px; color: var(--hud-texto); }
+#ayuda { position: fixed; inset: 0; z-index: 20; background: rgba(55, 52, 53, 0.45); display: grid; place-items: center; }
+#ayuda[hidden], #notas[hidden] { display: none; }
+.ayuda-caja { background: #fff; border: 1px solid var(--ud-borde); border-radius: 8px; padding: 26px 32px; max-width: 580px; margin: 16px; border-top: 5px solid var(--ud-rojo); color: var(--ud-sable); }
+.ayuda-caja h2 { font-size: 32px; font-family: var(--titulo) !important; }
+.ayuda-caja ul { padding-left: 18px; line-height: 2; color: var(--texto-2); font-size: 18px; }
+.ayuda-caja > button { border: 0; background: var(--ud-rojo); color: #fff; border-radius: 6px; padding: 9px 20px; font-weight: 700; }
+
+@media (max-width: 700px) {
+  .hud-centro, .marca span, .hud-acciones button[data-accion="pantalla"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hud-top > *, #hud-bottom, .pista .relleno, .frame, .barra rect, .barra text { transition: none !important; }
+}
+
+/* =====================================================================================
+   Marca digital (Guía de imagen para comunicación institucional digital 2026)
+   - Paleta: rojo #E4032E y negro como principales; azul, morado, verde y amarillo como secundarios.
+   - Montserrat para títulos y Lato para el texto.
+   - Marcación «UD Facultad de INGENIERÍA» arriba a la izquierda de cada marco (70 px de alto ≈ UD de 119 px de
+     ancho, sobre el mínimo de 50 px); el programa académico va en texto, abajo y en mayúsculas (p. 24).
+   - Márgenes de 80 px (la guía pide al menos 70 px en piezas de 1920 × 1080).
+   - Los programas no tienen logo propio: .logo-programa se oculta.
+   ===================================================================================== */
+.solo-digital { display: none !important; }
+:root[data-marca="digital"] .solo-digital { display: block !important; }
+:root[data-marca="digital"] .solo-institucional { display: none !important; }
+.programa-pie { display: none; }
+
+:root[data-marca="digital"] {
+  --ud-rojo: #E4032E;
+  --ud-rojo-osc: #A8001F;
+  --ud-negro: #000000;
+  --ud-amarillo: #FFDF05;
+  --ud-azul: #1291C0;
+  --ud-morado: #7F0087;
+  --ud-sable: #000000;
+  --ud-gris: #666666;
+  --ud-plata: #9E9E9E;
+  --ud-claro: #F5F5F5;
+  --ud-borde: #D9D9D9;
+  --ud-rojo-suave: #FDE6EA;
+  --cap-1: var(--ud-azul);
+  --cap-2: var(--ud-morado);
+  --cap-3: var(--ud-verde);
+  --cap-4: var(--ud-rojo);
+  --texto: #000000;
+  --texto-2: #333333;
+  --borde: #E6E6E6;
+  --titulo: Montserrat, "Segoe UI", system-ui, sans-serif;
+  --sans: Lato, "Segoe UI", system-ui, sans-serif;
+}
+:root[data-marca="digital"] .frame { background: #fff; }
+:root[data-marca="digital"] .frame::before {
+  content: ""; position: absolute; left: 80px; top: 44px; height: 42px; aspect-ratio: 438.1 / 100;
+  background: url("./img/ud/ud-ingenieria-color.svg") 0 0 / contain no-repeat; pointer-events: none;
+}
+:root[data-marca="digital"] .frame-in { padding: 118px 80px 74px 80px; }
+:root[data-marca="digital"] h1, :root[data-marca="digital"] h2 { font-weight: 800; letter-spacing: -0.01em; }
+:root[data-marca="digital"] h3 { font-weight: 700; }
+:root[data-marca="digital"] .kicker { font-weight: 600; }
+:root[data-marca="digital"] .programa-pie {
+  display: block; position: absolute; left: 80px; bottom: 28px; pointer-events: none;
+  font-family: var(--titulo); font-weight: 600; font-size: 15px; letter-spacing: 0.04em; color: var(--ud-gris);
+}
+:root[data-marca="digital"] .folio { font-family: var(--titulo); font-weight: 700; color: var(--ud-rojo); bottom: 26px; right: 80px; }
+:root[data-marca="digital"] .tarjeta.oro { --tc: var(--ud-morado); border-color: #D9B3DC; }
+:root[data-marca="digital"] .tarjeta.rojo { border-color: #F3A0B0; }
+
+/* Portada: rojo plano con la marcación en negativo. */
+:root[data-marca="digital"] .frame.portada { background: var(--ud-rojo); }
+:root[data-marca="digital"] .frame.portada::before { background-image: url("./img/ud/ud-ingenieria-negativo.svg"); height: 64px; top: 64px; }
+:root[data-marca="digital"] .portada .frame-in { left: 80px; top: 250px; width: 1100px; padding: 0; gap: 10px; }
+:root[data-marca="digital"] .portada .titulo-grande { font-size: 76px; line-height: 1.04; font-weight: 800; color: #fff; }
+:root[data-marca="digital"] .portada .kicker { font-family: var(--titulo); font-weight: 500; font-size: 28px; color: #fff; margin-top: 10px; }
+:root[data-marca="digital"] .portada .regla { width: 120px; height: 6px; background: #fff; margin: 18px 0 12px; }
+:root[data-marca="digital"] .portada .autores { font-family: var(--sans); font-size: 25px; color: #fff; }
+:root[data-marca="digital"] .portada .autores small { color: rgba(255, 255, 255, 0.8); font-size: 20px; }
+:root[data-marca="digital"] .portada .programa,
+:root[data-marca="digital"] .portada .docente,
+:root[data-marca="digital"] .portada .anio { color: #fff; font-size: 21px; }
+:root[data-marca="digital"] .portada .programa { font-family: var(--titulo); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; font-size: 18px; margin-top: 18px; }
+:root[data-marca="digital"] .logo-programa { display: none; }
+:root[data-marca="digital"] .como-navegar { right: 80px; bottom: 40px; border-color: transparent; }
+
+/* Cierre: blanco, con la versión estándar de la marca al pie (como la cortinilla de cierre de la guía). */
+:root[data-marca="digital"] .frame.cierre { background: #fff; }
+:root[data-marca="digital"] .frame.cierre::before {
+  left: 50%; top: auto; bottom: 108px; height: 64px; aspect-ratio: 420.7 / 100; transform: translateX(-50%);
+  background-image: url("./img/ud/udistrital-color.svg");
+}
+:root[data-marca="digital"] .frame.cierre::after {
+  content: "La universidad pública de Bogotá"; position: absolute; left: 0; right: 0; bottom: 66px; text-align: center;
+  font-family: var(--sans); font-style: italic; font-size: 21px; color: var(--ud-sable);
+}
+:root[data-marca="digital"] .cierre .frame-in { padding: 0; }
+:root[data-marca="digital"] .cierre-caja { left: 50%; top: 360px; border: 0; background: transparent; width: 1000px; }
+:root[data-marca="digital"] .cierre-caja h2 { font-size: 104px; font-weight: 900; color: var(--ud-sable); }
+:root[data-marca="digital"] .cierre-caja .lead { font-size: 34px; font-weight: 600; color: var(--ud-rojo); }
+:root[data-marca="digital"] .cierre-caja .regla { width: 120px; height: 5px; }
+:root[data-marca="digital"] .cierre-caja .autores { font-family: var(--sans); font-weight: 700; }
+:root[data-marca="digital"] .cierre-fuentes { left: 80px; top: auto; bottom: 40px; width: 420px; text-align: left; }
+:root[data-marca="digital"] .cierre-fuentes p { font-size: 15px; }
+
+/* Portadas de capítulo, línea del capítulo y cifras con la tipografía digital. */
+:root[data-marca="digital"] .capitulo .frame-in { padding: 118px 80px 60px 80px; }
+:root[data-marca="digital"] .cap-num { font-weight: 900; color: #F0F0F0; top: 60px; }
+:root[data-marca="digital"] .cap-titulo { font-weight: 900; }
+:root[data-marca="digital"] .capitulo .lead { font-weight: 600; }
+:root[data-marca="digital"] .linea-cap { left: 80px; bottom: 80px; }
+:root[data-marca="digital"] .cifras b { font-weight: 800; }
+:root[data-marca="digital"] .parada-agenda i, :root[data-marca="digital"] .distintivo .num { font-weight: 800; }
+
+/* HUD: la marcación de la facultad en lugar del escudo, siempre sobre blanco. */
+:root[data-marca="digital"] .marca { font-family: var(--titulo); font-weight: 600; font-size: 14px; color: #000; }
+:root[data-marca="digital"] .marca img { height: 26px; }
+:root[data-marca="digital"] #ruta .zona-nombre, :root[data-marca="digital"] #ruta .zona-sub { font-weight: 800; }

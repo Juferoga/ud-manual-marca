@@ -1,0 +1,58 @@
+/* Estilos de las historias (no son parte de la marca: solo la muestran). */
+:root {
+  --ud-rojo: #e4032e;
+  --ud-negro: #000;
+  --ud-amarillo: #ffdf05;
+  --ud-azul: #1291c0;
+  --ud-verde: #00a859;
+  --ud-morado: #7f0087;
+  --gris: #666;
+  --borde: #e2e2e2;
+  --titulo: Montserrat, "Segoe UI", system-ui, sans-serif;
+  --texto: Lato, "Segoe UI", system-ui, sans-serif;
+}
+body { font-family: var(--texto); color: #000; }
+
+.ud-escena { display: grid; place-items: center; padding: 48px; border-radius: 10px; min-width: 320px; }
+.ud-escena img { display: block; }
+.ud-pie { margin-top: 12px; font: 600 13px var(--titulo); color: var(--gris); text-align: center; }
+.ud-aviso { margin-top: 12px; padding: 8px 12px; border-radius: 6px; font: 14px var(--texto); background: #fde6ea; color: #a8001f; border-left: 4px solid var(--ud-rojo); max-width: 560px; }
+.ud-ok { background: #e3f6ec; color: #046c3b; border-left-color: var(--ud-verde); }
+
+.ud-rejilla { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); width: min(1100px, 92vw); }
+.ud-celda { border-radius: 10px; display: grid; place-items: center; min-height: 150px; padding: 24px; position: relative; }
+.ud-celda small { position: absolute; left: 12px; bottom: 8px; font: 600 11px var(--titulo); opacity: 0.75; }
+.ud-celda img { max-width: 100%; }
+
+/* Área de seguridad: la altura X de la marca en los cuatro lados. */
+.ud-seguridad { position: relative; display: inline-block; background: repeating-linear-gradient(45deg, rgba(228, 3, 46, 0.08) 0 6px, transparent 6px 12px); outline: 1px dashed var(--ud-rojo); }
+.ud-seguridad img { display: block; outline: 1px solid rgba(228, 3, 46, 0.35); background: #fff; }
+.ud-seguridad .x { position: absolute; font: 700 12px var(--titulo); color: var(--ud-rojo); }
+
+/* Marcación construida en vivo (mismas reglas que marca-digital/herramientas/construir.py). */
+.ud-marcacion { display: flex; align-items: center; }
+.ud-marcacion .texto { display: flex; flex-direction: column; font-family: var(--titulo); line-height: 1; }
+.ud-marcacion .gen { font-weight: 400; }
+.ud-marcacion .nom { font-weight: 700; text-transform: uppercase; }
+
+/* Prohibiciones */
+.ud-prohibido { position: relative; }
+.ud-prohibido::after { content: "✕"; position: absolute; right: 10px; top: 6px; font: 800 20px var(--titulo); color: var(--ud-rojo); }
+
+/* Piezas a escala */
+.ud-pieza { position: relative; overflow: hidden; transform-origin: 0 0; font-family: var(--titulo); }
+.ud-pieza-marco { position: relative; overflow: hidden; box-shadow: 0 12px 40px -18px rgba(0, 0, 0, 0.45); border-radius: 4px; }
+.ud-medida { font: 600 12px var(--titulo); color: var(--gris); margin-top: 8px; }
+
+/* Créditos y subtítulos (audiovisual) */
+.ud-video { position: relative; overflow: hidden; background: #333 center / cover; border-radius: 4px; font-family: var(--titulo); }
+.ud-video .margen { position: absolute; inset: 0; pointer-events: none; }
+.ud-credito { position: absolute; display: flex; flex-direction: column; align-items: flex-start; }
+.ud-credito .nombre { padding: 0.35em 0.7em; font-weight: 700; position: relative; z-index: 1; margin-bottom: -0.25em; margin-left: 0.4em; }
+.ud-credito .cargo { padding: 0.45em 0.7em 0.35em; background: #fff; color: #000; font-weight: 600; }
+.ud-subtitulo { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font-family: var(--texto); font-weight: 700;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 3px #000; }
+@keyframes ud-aparece { from { opacity: 0; } to { opacity: 1; } }
+.ud-credito.animado { animation: ud-aparece 0.8s ease-out both; }
+
+.ud-copiar { margin-top: 12px; font: 600 13px var(--titulo); background: var(--ud-rojo); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }

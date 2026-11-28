@@ -1,0 +1,63 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Plantillas" />
+
+export const Visor = ({ src, alto = 520, titulo }) => (
+  <div style={{ margin: "12px 0 30px" }}>
+    <iframe src={src} title={titulo} style={{ width: "100%", height: alto, border: "1px solid #e2e2e2", borderRadius: 8, background: "#fff" }} />
+    <p style={{ fontFamily: "Montserrat", fontWeight: 600, fontSize: 13, color: "#666", margin: "6px 0 0" }}>
+      {titulo} · <a href={src} target="_blank" rel="noreferrer">abrir en otra pestaña</a>
+    </p>
+  </div>
+);
+
+# Plantillas
+
+## Presentación web
+
+Presentación tipo Prezi (Vite + GSAP) con las dos marcas: `data-marca="digital"` (por defecto) o
+`"institucional"` en la etiqueta `<html>`. Teclas: → avanzar, ← retroceder, O vista general, N notas.
+Código en [`plantilla-presentacion-web/`](https://github.com/Juferoga/ud-manual-marca/tree/main/plantilla-presentacion-web).
+
+<Visor src="plantilla-web/index.html" alto={560} titulo="Plantilla de presentación web (marca digital)" />
+
+## LaTeX
+
+Tema Beamer `UD` y paquete `ud-informe` en
+[`plantillas-latex/`](https://github.com/Juferoga/ud-manual-marca/tree/main/plantillas-latex). Se compilan con
+[tectonic](https://tectonic-typesetting.github.io):
+
+```latex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[digital]{UD}            % sin [digital]: versión institucional con el escudo
+\begin{document}
+\UDportada{Título}{Subtítulo}{Autor}{Maestría en Ciencias de la Información y las Comunicaciones}{2026}
+\begin{frame}{Título}{Subtítulo} ... \end{frame}
+\UDcierre{Autor}{Programa}{Asignatura}
+\end{document}
+```
+
+```bash
+tectonic -Z search-path=<ruta>/plantillas-latex presentacion.tex
+```
+
+### Presentación, versión digital
+
+<Visor src="ejemplos/presentacion-digital-ejemplo.pdf" titulo="presentacion-digital-ejemplo.pdf" />
+
+### Presentación, versión institucional
+
+<Visor src="ejemplos/presentacion-ejemplo.pdf" titulo="presentacion-ejemplo.pdf" />
+
+### Informe, versión digital
+
+<Visor src="ejemplos/informe-digital-ejemplo.pdf" alto={700} titulo="informe-digital-ejemplo.pdf" />
+
+### Informe, versión institucional
+
+<Visor src="ejemplos/informe-ejemplo.pdf" alto={700} titulo="informe-ejemplo.pdf" />
+
+## Office
+
+`PLANTILLA_PRESENTACIONES.pot`, `PLANTILLA_GENERICA_INFORMES.dot` y los membretes de `Membretes/` son las plantillas
+oficiales de la Universidad (versión institucional).

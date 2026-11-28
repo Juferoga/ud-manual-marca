@@ -1,0 +1,77 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DIGITAL, INSTITUCIONAL, matices, contraste } from "../marca.js";
+
+<Meta title="Fundamentos/Colores" />
+
+export const Muestra = ({ nombre, hex, conMatices = true }) => {
+  const sobre = contraste(hex, "#FFFFFF") >= contraste(hex, "#000000") ? "#FFFFFF" : "#000000";
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <div
+        title="Clic para copiar"
+        onClick={() => navigator.clipboard?.writeText(hex)}
+        style={{ background: hex, color: sobre, height: 76, borderRadius: 8, padding: "12px 16px", boxSizing: "border-box",
+                 display: "flex", flexDirection: "column", justifyContent: "space-between", cursor: "copy",
+                 border: hex === "#FFFFFF" ? "1px solid #e2e2e2" : 0 }}>
+        <b style={{ fontFamily: "Montserrat", fontSize: 16 }}>{nombre}</b>
+        <span style={{ fontFamily: "Lato", fontSize: 13 }}>{hex} · contraste con blanco {contraste(hex, "#FFFFFF").toFixed(1)}:1</span>
+      </div>
+      {conMatices && (
+        <div style={{ display: "flex", marginTop: 4, borderRadius: 6, overflow: "hidden" }}>
+          {matices(hex).map((m) => (
+            <div key={m} title={m} onClick={() => navigator.clipboard?.writeText(m)}
+                 style={{ flex: 1, height: 26, background: m, cursor: "copy" }} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const Rejilla = ({ children }) => (
+  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "0 18px" }}>{children}</div>
+);
+
+# Colores
+
+Clic en una muestra para copiar su código.
+
+## Marca U. Distrital: optimizados para medios digitales
+
+Se basan en los colores del escudo con ajustes para pantalla: el rojo es más brillante y saturado, y la paleta suma
+amarillo y morado. Debajo de cada color, las **variaciones de matiz** (sombras y tintes), como en la guía.
+
+### Principales
+
+<Rejilla>
+  {DIGITAL.principales.map((c) => <Muestra key={c.hex} {...c} />)}
+</Rejilla>
+
+### Secundarios
+
+<Rejilla>
+  {DIGITAL.secundarios.map((c) => <Muestra key={c.hex} {...c} />)}
+</Rejilla>
+
+## Escudo: colores institucionales
+
+Los de la versión a color del escudo, definidos en el Manual de Imagen Institucional. El negro de proceso
+(`#000000`) se usa en la versión en línea.
+
+<Rejilla>
+  {INSTITUCIONAL.map((c) => <Muestra key={c.hex} {...c} conMatices={false} />)}
+</Rejilla>
+
+## En código
+
+```css
+:root {
+  /* Marca U. Distrital */
+  --ud-rojo: #E4032E;  --ud-negro: #000000;
+  --ud-amarillo: #FFDF05;  --ud-azul: #1291C0;  --ud-verde: #00A859;  --ud-morado: #7F0087;
+}
+```
+
+```latex
+\usetheme[digital]{UD}   % define UDRed, UDYellow, UDBlue, UDGreen, UDPurple
+```

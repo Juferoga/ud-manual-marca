@@ -1,0 +1,69 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Tipografía" />
+
+export const PESOS = [
+  [100, "Thin"], [200, "Extralight"], [300, "Light"], [400, "Regular"], [500, "Medium"],
+  [600, "Semibold"], [700, "Bold"], [800, "Extrabold"], [900, "Black"],
+];
+
+export const Familia = ({ familia, pesos = PESOS, muestra }) => (
+  <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1fr) 2fr", gap: 28, alignItems: "start", margin: "18px 0 34px" }}>
+    <div>
+      <div style={{ fontFamily: familia, fontWeight: 800, fontSize: 52, lineHeight: 1 }}>{familia}</div>
+      <div style={{ fontFamily: familia, fontWeight: 300, fontSize: 24, marginTop: 6 }}>Familia tipográfica.</div>
+    </div>
+    <div style={{ borderLeft: "2px dotted #E4032E", paddingLeft: 22, display: "grid", gridTemplateColumns: "1fr 1fr", rowGap: 2 }}>
+      {pesos.map(([w, n]) => [
+        <span key={w} style={{ fontFamily: familia, fontWeight: w, fontSize: 18 }}>{n}</span>,
+        <span key={w + "i"} style={{ fontFamily: familia, fontWeight: w, fontStyle: "italic", fontSize: 18 }}>{n} italic</span>,
+      ])}
+    </div>
+    {muestra && <p style={{ gridColumn: "1 / -1", fontFamily: familia, fontSize: 18, lineHeight: 1.5, margin: 0 }}>{muestra}</p>}
+  </div>
+);
+
+# Tipografía
+
+## Marca U. Distrital
+
+**Montserrat** es la tipografía principal para la comunicación digital e informativa: geométrica, cercana y
+legible. **Lato** la complementa en textos extensos por sus trazos abiertos. Las dos son de código abierto (licencia
+OFL, incluida en `fuentes/`).
+
+<Familia familia="Montserrat" />
+
+<Familia
+  familia="Lato"
+  pesos={[[100, "Thin"], [300, "Light"], [400, "Regular"], [700, "Bold"], [900, "Black"]]}
+  muestra="La Universidad Distrital Francisco José de Caldas es la universidad pública de Bogotá. Su compromiso con la calidad, la equidad y la competitividad social se refleja también en una comunicación clara y accesible."
+/>
+
+### Jerarquía sugerida
+
+<div style={{ border: "1px solid #e2e2e2", borderRadius: 10, padding: "24px 28px", margin: "12px 0 30px" }}>
+  <div style={{ fontFamily: "Montserrat", fontWeight: 800, fontSize: 40, lineHeight: 1.05 }}>Título en Montserrat Extrabold</div>
+  <div style={{ fontFamily: "Montserrat", fontWeight: 600, fontSize: 20, color: "#E4032E", marginTop: 6 }}>Subtítulo en Montserrat Semibold, rojo</div>
+  <p style={{ fontFamily: "Lato", fontSize: 18, lineHeight: 1.5, maxWidth: 720 }}>
+    El texto corrido va en Lato Regular. Las palabras clave pueden ir en <b>Lato Bold</b> y las citas o aclaraciones en <i>Lato Italic</i>.
+  </p>
+  <div style={{ fontFamily: "Montserrat", fontWeight: 600, fontSize: 12, letterSpacing: ".04em", color: "#666" }}>
+    MAESTRÍA EN CIENCIAS DE LA INFORMACIÓN Y LAS COMUNICACIONES
+  </div>
+</div>
+
+## Escudo (institucional)
+
+- **Cambria** (Bold y Regular): logosímbolo, dependencias y títulos.
+- **Times New Roman**: cuerpo de documentos y papelería.
+- **Engravers Old English Bold BT**: solo diplomas y certificados.
+
+Son fuentes comerciales, así que no se publican en este repositorio. Aquí se muestran con **Caladea** y **Tinos**,
+equivalentes libres con las mismas métricas.
+
+<div style={{ border: "1px solid #e2e2e2", borderRadius: 10, padding: "24px 28px", margin: "12px 0" }}>
+  <div style={{ fontFamily: "Cambria, Caladea, serif", fontWeight: 700, fontSize: 34 }}>Universidad Distrital Francisco José de Caldas</div>
+  <p style={{ fontFamily: "'Times New Roman', Tinos, serif", fontSize: 18, lineHeight: 1.5 }}>
+    Texto de un documento institucional en Times New Roman, con títulos en Cambria.
+  </p>
+</div>

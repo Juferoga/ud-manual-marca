@@ -1,0 +1,58 @@
+% Ejemplo del tema UD en su versión digital (guía 2026). Compilar desde plantillas-latex/:  make ejemplos
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[spanish,es-noshorthands]{babel}
+\usetheme[digital]{UD}
+
+\begin{document}
+
+\UDportada{Título de la presentación}
+          {Subtítulo o asignatura}
+          {Juan Felipe Rodríguez Galindo\\{\fontsize{6.5pt}{8pt}\selectfont\mdseries 20261595004}}
+          {Maestría en Ciencias de la Información y las Comunicaciones}
+          {2026}
+
+\begin{frame}{Diapositiva con tarjetas}{Las columnas siempre con onlytextwidth}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \UDCard{white}{UDBorder}{\cardtitle{UDBlue}{Primera idea}{\small Texto de la tarjeta.}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \UDCard{UDLightGray}{UDRed!60}{\cardtitle{UDRed}{Segunda idea}{\small Otro texto.}}
+    \end{column}
+  \end{columns}
+  \vspace{0.4cm}
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.32cm]
+    \node[paso] (a) {\textbf{Paso 1}\\datos};
+    \node[paso, right=of a] (b) {\textbf{Paso 2}\\modelo};
+    \node[paso, right=of b, fill=UDRed!8, draw=UDRed] (c) {\textbf{Paso 3}\\resultado};
+    \draw[flecha] (a) -- (b); \draw[flecha] (b) -- (c);
+  \end{tikzpicture}
+  \end{center}
+  \note{Guion del presentador: no se imprime.}
+\end{frame}
+
+\begin{frame}{Lista y colores de la paleta digital}{Rojo y negro principales; amarillo, azul, verde y morado secundarios}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Títulos en \textbf{Montserrat} y texto en \textbf{Lato}.
+        \item La marcación de la facultad va arriba a la izquierda.
+        \item El programa se identifica en texto, abajo y en mayúsculas.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \UDCard{white}{UDBorder}{\cardtitle{UDPurple}{Secundarios}{\small
+        \textcolor{UDBlue}{\rule{0.5cm}{0.25cm}}~azul\quad
+        \textcolor{UDGreen}{\rule{0.5cm}{0.25cm}}~verde\quad
+        \textcolor{UDPurple}{\rule{0.5cm}{0.25cm}}~morado\quad
+        \fcolorbox{UDBorder}{UDYellow}{\rule{0pt}{0.15cm}\rule{0.38cm}{0pt}}~amarillo}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\UDcierre{Juan Felipe Rodríguez Galindo}
+         {Maestría en Ciencias de la Información\\y las Comunicaciones}
+         {Asignatura}
+
+\end{document}

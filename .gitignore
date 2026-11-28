@@ -1,0 +1,11 @@
+node_modules/
+dist/
+storybook-static/
+storybook/.generado/
+.DS_Store
+
+# Fuentes comerciales (Microsoft y Bitstream): las plantillas las leen de fuentes/ en local,
+# pero no se publican. Copiarlas a fuentes/ desde una instalación de Office o del sistema.
+fuentes/cambria*
+fuentes/times*
+fuentes/Engravers*

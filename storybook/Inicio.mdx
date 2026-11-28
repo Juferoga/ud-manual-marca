@@ -1,0 +1,59 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Inicio" />
+
+<div style={{ display: "flex", alignItems: "center", gap: 24, margin: "8px 0 28px" }}>
+  <img src="marca/svg/udistrital-color.svg" alt="U. Distrital" style={{ height: 56 }} />
+  <img src="escudo/color-horizontal.png" alt="Escudo de la Universidad Distrital" style={{ height: 64 }} />
+</div>
+
+# Manual de marca de la Universidad Distrital
+
+Imagen institucional de la **Universidad Distrital Francisco José de Caldas** reunida en un solo lugar: el escudo
+del Manual de Imagen Institucional y la marca **U. Distrital** de la *Guía de imagen para comunicación institucional
+digital 2026*, con su kit vectorial, plantillas LaTeX y una plantilla de presentación web.
+
+Desde 2026 conviven dos identidades:
+
+- **Escudo**: lo solemne, jurídico, protocolario y editorial (diplomas, actos administrativos, publicaciones
+  académicas oficiales, la web oficial, alianzas con otras universidades).
+- **Marca U. Distrital**: la comunicación digital del día a día (redes, presentaciones, carteleras, firmas,
+  boletines, afiches).
+
+Ver <a href="./?path=/docs/cuál-usar--docs" target="_top"><b>Cuál usar</b></a> para decidir.
+
+## Documentos oficiales
+
+- [Guía de imagen para comunicación institucional digital 2026 (PDF)](https://github.com/Juferoga/ud-manual-marca/blob/main/guia-imagen-digital-2026.pdf)
+- [Manual de Imagen Institucional (PDF)](https://github.com/Juferoga/ud-manual-marca/blob/main/mii-ud.pdf)
+- [`design.md`](https://github.com/Juferoga/ud-manual-marca/blob/main/design.md): resumen de reglas y tokens.
+
+## Usar los recursos desde otro proyecto
+
+Los archivos del kit se sirven desde esta misma página, así que un proyecto web puede enlazarlos directamente:
+
+```html
+<img src="https://juferoga.github.io/ud-manual-marca/marca/svg/udistrital-color.svg" alt="U. Distrital" />
+<img src="https://juferoga.github.io/ud-manual-marca/marca/svg/ud-ingenieria-color.svg" alt="UD Facultad de Ingeniería" />
+```
+
+| Ruta | Contenido |
+|---|---|
+| `marca/svg/` | `udistrital-*`, `ud-*`, `ud-ingenieria-*` en `color`, `negativo` y `negro` |
+| `marca/pdf/` | Los mismos, para LaTeX |
+| `marca/png/` | A 120 y 480 px de alto |
+| `escudo/` | PNG del escudo en sus versiones |
+
+Para LaTeX o para trabajar sin conexión, el repositorio se agrega como submódulo:
+
+```bash
+git submodule add https://github.com/Juferoga/ud-manual-marca.git .UniversidadDistrital-manual-marca
+```
+
+y las plantillas se usan con `\usetheme[digital]{UD}` o `\usepackage[digital]{ud-informe}` (ver <a href="./?path=/docs/plantillas--docs" target="_top"><b>Plantillas</b></a>).
+
+## Aviso
+
+Este es un repositorio personal de apoyo, no un canal oficial de la Universidad. La marca U. Distrital del kit está
+**calcada** de la guía (que la trae solo como imagen); para piezas impresas de gran formato o cualquier duda, el
+archivo original y el aval los da el **Grupo de Comunicaciones** de la Universidad.
