@@ -11,6 +11,11 @@
 //
 // Es un recurso gráfico, no la marca: el logo U. Distrital y el escudo nunca se animan ni se les aplican efectos.
 // Con prefers-reduced-motion se dibuja la composición final, quieta.
+//
+// Voz: con { audio: await abrirMicrofono() } (microfono.js) la intensidad sube con el volumen y los picos de voz
+// disparan ráfagas.
+
+import { DATOS } from "./caldas.js";
 
 const ROJO = "#E4032E";
 const BASE = new URL("./retratos/", import.meta.url).href;
@@ -24,16 +29,6 @@ export const RETRATOS = {
   urdaneta: { archivo: "caldas-marcha-al-suplicio-urdaneta-1880.jpg", cx: 0.44, cy: 0.33, alto: 0.3, ojos: 0.25, papel: 0.9, titulo: "Alberto Urdaneta, Caldas marcha al suplicio, 1880" },
 };
 
-const DATOS = [
-  "FRANCISCO JOSÉ DE CALDAS · 1768-1816",
-  "POPAYÁN · 4 OCT 1768",
-  "HIPSÓMETRO · ALTITUD POR EL PUNTO DE EBULLICIÓN",
-  "SEMANARIO DEL NUEVO REINO DE GRANADA · 1808",
-  "OBSERVATORIO ASTRONÓMICO DE BOGOTÁ",
-  "EXPEDICIÓN BOTÁNICA",
-  "LAT 2°26′ N · LONG 76°36′ O",
-  "SANTAFÉ · 29 OCT 1816",
-];
 
 const POR_DEFECTO = {
   modo: "glitch",        // "glitch" | "sutil" | "guia" (quieto, como la guía)
@@ -46,6 +41,7 @@ const POR_DEFECTO = {
   hud: true,             // esquinas y barra de sincronización
   semilla: 1816,
   base: BASE,            // carpeta de los retratos (cambiarla si el módulo se empaqueta con Vite u otro bundler)
+  audio: null,           // fuente de nivel { nivel(): 0-1 }, por ejemplo abrirMicrofono() de microfono.js
 };
 
 // ------------------------------------------------------------------ utilidades
@@ -173,7 +169,7 @@ export async function crearSabio(canvas, opciones = {}) {
   }
   let W, H, celda, cols, filas, trama, eco, bloques, rnd, orden, ojosFila, raf = 0, t0 = performance.now();
   let rafaga = { hasta: 0, cortes: [], eco: 0 }, proxima = 0, dato = { texto: "", desde: 0, x: 0, y: 0 };
-  let puntero = null;
+  let puntero = null, pico = 0;
 
   function preparar() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -297,10 +293,15 @@ export async function crearSabio(canvas, opciones = {}) {
       ctx.fillStyle = ROJO; ctx.globalAlpha = 0.85; ctx.fillRect(0, y, W, Math.max(2, H / 300)); ctx.globalAlpha = 1;
     }
 
+    // Voz: un pico adelanta la próxima ráfaga y el volumen sube la intensidad.
+    const voz = o.audio && !fija ? o.audio.nivel() : 0;
+    if (voz > 0.45 && ahora - pico > 220) { proxima = ahora; pico = ahora; }
+    const intensidad = Math.min(1, o.intensidad + voz * 0.8);
+
     // Ráfagas de interferencia
-    if (!fija && o.modo === "glitch" && sync >= 1) {
+    if (!fija && (o.modo === "glitch" || voz > 0.45) && sync >= 1) {
       if (ahora > proxima) {
-        const fuerza = 0.4 + o.intensidad;
+        const fuerza = 0.4 + intensidad;
         rafaga = {
           hasta: ahora + 120 + rnd() * 320 * fuerza,
           eco: (4 + rnd() * 10) * fuerza * (W / 800),
@@ -317,7 +318,7 @@ export async function crearSabio(canvas, opciones = {}) {
           const f = 1 + ((rnd() * (filas - 2)) | 0);
           dato = { texto: DATOS[(rnd() * DATOS.length) | 0], desde: ahora, x: celda * (0.3 + ((rnd() * cols * 0.5) | 0)), y: f * celda + celda * 0.55 };
         }
-        proxima = ahora + (2600 - 1900 * o.intensidad) * (0.6 + rnd());
+        proxima = ahora + (2600 - 1900 * intensidad) * (0.6 + rnd());
       }
       if (ahora < rafaga.hasta) {
         // Eco rojo desfasado y la trama encima: solo asoma el borde, como una aberración cromática.
@@ -380,6 +381,8 @@ export async function crearSabio(canvas, opciones = {}) {
     async configurar(nuevas) {
       const cambiaRetrato = nuevas.retrato && nuevas.retrato !== retrato;
       o = { ...o, ...nuevas };
+      // La voz y la intensidad se aplican en caliente, sin volver a calcular la trama ni sincronizar.
+      if (Object.keys(nuevas).every((k) => k === "audio" || k === "intensidad")) return;
       if (cambiaRetrato) { retrato = nuevas.retrato; img = await cargar(fuente(retrato)); }
       preparar();
       reiniciar();

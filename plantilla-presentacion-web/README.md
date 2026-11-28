@@ -30,8 +30,13 @@ recorrido. `glitch.html` es `data-marca="digital"` más `data-estilo="glitch"`, 
 - Al llegar a un marco el contenido entra con cortes desplazados y eco rojo, y los textos se decodifican desde ruido.
 - Los títulos tienen pulsos de interferencia cada pocos segundos y cada marco muestra «MARCO n/N · SINC %».
 - En los pasos, lo que aparece se decodifica y destella en rojo.
-- El lienzo de fondo es `src/fondo-glitch.js`: la misma retícula, una niebla de semitono que se desplaza, bloques que
-  se encienden y apagan en celdas, datos sueltos y cortes horizontales que se intensifican mientras la cámara vuela.
+- El lienzo de fondo es `src/sabio/fondo-glitch.js`: la misma retícula, una niebla de semitono que se desplaza, bloques
+  que se encienden y apagan en celdas, datos sueltos, el recorrido de Caldas (Popayán 1768 → Quito 1802 → Santafé 1805,
+  con coordenadas reales) y cortes horizontales que se intensifican mientras la cámara vuela.
+- **Voz** (botón «🎙 voz» o tecla `M`): los retratos y el fondo reaccionan al micrófono; los picos de voz disparan
+  ráfagas. El audio no se graba ni sale del navegador.
+- `src/sabio/` son copias de `../identidad-complementaria/` (Sabio, fondo, micrófono y datos): `npm run sincronizar`
+  las actualiza.
 
 `src/main.js` solo emite dos eventos para esto (`presentacion:marco` y `presentacion:paso`); la plantilla normal no
 cambia. Arranca en tema oscuro (marcos negros, retratos en trama blanca); con ◐ o la tecla `T` pasa al tema claro

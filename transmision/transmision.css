@@ -1,0 +1,91 @@
+/* Escenas de transmisión (OBS, fuente de navegador de 1920 × 1080). Todo se diseña a 1920 × 1080 dentro de
+   .escena y se escala a la ventana (en OBS la escala es 1). Las escenas superpuestas tienen fondo transparente. */
+:root {
+  --rojo: #E4032E;
+  --negro: #000;
+  --m: 70px; /* margen mínimo de la guía para video */
+  --titulo: Montserrat, "Segoe UI", system-ui, sans-serif;
+  --texto: Lato, "Segoe UI", system-ui, sans-serif;
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: var(--texto); -webkit-font-smoothing: antialiased; }
+#fondo { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.escena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; color: var(--tinta); }
+
+/* Estilos */
+.escena[data-estilo="serio"] { --tinta: #fff; --tinta-2: rgba(255, 255, 255, 0.85); --fondo: var(--rojo); --panel: #fff; }
+.escena[data-estilo="glitch"] { --tinta: #fff; --tinta-2: #cfcfcf; --fondo: #050505; --panel: #0d0d0d; }
+.escena[data-estilo="glitch-claro"] { --tinta: #000; --tinta-2: #333; --fondo: #fff; --panel: #fff; }
+.escena[data-estilo="serio"][data-claro] { --tinta: #000; --tinta-2: #333; --fondo: #fff; }
+/* El fondo va dentro de la escena (no en body): así los huecos del presentador quedan transparentes. */
+.escena.con-fondo { background: var(--fondo); }
+
+/* Marca: siempre arriba a la izquierda, sin efectos. */
+.marca { position: absolute; left: var(--m); top: var(--m); height: 64px; z-index: 5; }
+.marca.grande { height: 84px; }
+
+/* Textos de las escenas completas */
+.bloque { position: absolute; left: var(--m); top: 300px; width: 1000px; z-index: 3; }
+.antetitulo { font: 700 30px var(--titulo); letter-spacing: 0.06em; color: var(--rojo); text-transform: uppercase; margin: 0 0 18px; }
+.escena[data-estilo="serio"]:not([data-claro]) .antetitulo { color: #fff; }
+.titulo { font: 900 104px/1.02 var(--titulo); margin: 0; color: var(--tinta); }
+.subtitulo { font: 600 36px/1.3 var(--titulo); margin: 26px 0 0; color: var(--tinta-2); }
+.regla { width: 140px; height: 8px; background: var(--rojo); margin: 34px 0 30px; }
+.escena[data-estilo="serio"]:not([data-claro]) .regla { background: #fff; }
+.cuenta { font: 900 120px/1 var(--titulo); font-variant-numeric: tabular-nums; color: var(--tinta); margin: 0; }
+.cuenta-etq { font: 700 24px var(--titulo); letter-spacing: 0.12em; color: var(--tinta-2); margin: 0 0 8px; text-transform: uppercase; }
+.pie { position: absolute; left: var(--m); bottom: var(--m); font: 600 22px var(--titulo); letter-spacing: 0.05em; color: var(--tinta-2); text-transform: uppercase; z-index: 5; }
+.lema { position: absolute; left: var(--m); bottom: calc(var(--m) - 4px); font: italic 26px var(--texto); color: var(--tinta-2); z-index: 5; }
+canvas.sabio { position: absolute; right: var(--m); top: 150px; width: 680px; height: 850px; z-index: 2; }
+
+/* Cierre serio: blanco con la versión estándar al centro (como la cortinilla de la guía). */
+.cierre-serio { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: #fff; color: #000; }
+.cierre-serio h1 { font: 900 120px var(--titulo); margin: 0; }
+.cierre-serio p { font: 600 34px var(--titulo); color: var(--rojo); margin: 14px 0 0; }
+.cierre-serio .logo { height: 120px; margin-top: 90px; }
+.cierre-serio .lema-c { font: italic 30px var(--texto); color: #000; margin-top: 18px; }
+
+/* Superpuestas */
+.en-vivo { position: absolute; right: var(--m); top: var(--m); display: flex; align-items: center; gap: 12px; font: 700 22px var(--titulo); letter-spacing: 0.1em; color: #fff; background: rgba(0, 0, 0, 0.55); padding: 10px 18px; z-index: 5; }
+.en-vivo i { width: 14px; height: 14px; background: var(--rojo); display: block; animation: latido 1.6s steps(2, end) infinite; }
+@keyframes latido { 50% { opacity: 0.25; } }
+.esquinas::before, .esquinas::after { content: ""; position: absolute; width: 60px; height: 60px; border: 3px solid rgba(255, 255, 255, 0.7); z-index: 4; }
+.esquinas::before { left: 40px; bottom: 40px; border-right: 0; border-top: 0; }
+.esquinas::after { right: 40px; bottom: 40px; border-left: 0; border-top: 0; }
+
+/* Crédito (tercio inferior): nombre en recuadro de color arriba, ligeramente superpuesto al del cargo, que es
+   blanco con texto negro. Entra con aparición progresiva; sale sin animación. */
+.credito { position: absolute; left: var(--m); top: 760px; display: flex; flex-direction: column; align-items: flex-start; font-family: var(--titulo); z-index: 6; opacity: 0; }
+.credito.visible { animation: aparece 0.9s ease-out both; }
+.credito .nombre { background: var(--color, var(--rojo)); color: var(--color-texto, #fff); font: 800 44px var(--titulo); padding: 14px 26px 18px; position: relative; z-index: 1; margin-left: 18px; margin-bottom: -10px; }
+.credito .cargo { background: #fff; color: #000; font: 600 32px var(--titulo); padding: 20px 26px 14px; }
+@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+
+/* Presentador: dos huecos transparentes para la cámara y la pantalla que se ponen debajo en OBS. */
+.hueco { position: absolute; outline: 4px solid var(--rojo); z-index: 3; }
+.hueco span { position: absolute; left: 0; top: -40px; font: 700 18px var(--titulo); letter-spacing: 0.1em; color: var(--tinta); text-transform: uppercase; }
+.barra-presentador { position: absolute; left: var(--m); right: var(--m); bottom: 40px; display: flex; align-items: baseline; gap: 24px; z-index: 5; }
+.barra-presentador b { font: 800 34px var(--titulo); color: var(--tinta); }
+.barra-presentador span { font: 600 24px var(--titulo); color: var(--rojo); }
+.presentador-fondo { position: absolute; inset: 0; z-index: 1; }
+
+/* Cintillo */
+.cintillo { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; display: flex; align-items: center; background: var(--rojo); color: #fff; z-index: 6; overflow: hidden; }
+.cintillo b { flex: none; height: 100%; display: grid; place-items: center; padding: 0 28px 0 var(--m); background: #000; font: 800 24px var(--titulo); letter-spacing: 0.08em; }
+.cintillo .pista-c { white-space: nowrap; font: 700 28px var(--titulo); padding-left: 40px; animation: desfile var(--dur, 30s) linear infinite; }
+@keyframes desfile { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Glitch: decodificación y pulsos (los dispara transmision.js). */
+.gt { position: relative; }
+.gt.pulso::before, .gt.pulso::after { content: attr(data-texto); position: absolute; inset: 0; pointer-events: none; }
+.gt.pulso::before { color: var(--rojo); animation: corte-a 0.42s steps(2, end) both; }
+.gt.pulso::after { color: var(--tinta); animation: corte-b 0.42s steps(2, end) both; }
+@keyframes corte-a { 0% { clip-path: inset(10% 0 70% 0); transform: translate(-8px); } 50% { clip-path: inset(55% 0 20% 0); transform: translate(6px); } 100% { clip-path: inset(100% 0 0 0); transform: none; } }
+@keyframes corte-b { 0% { clip-path: inset(65% 0 15% 0); transform: translate(7px); } 50% { clip-path: inset(20% 0 60% 0); transform: translate(-8px); } 100% { clip-path: inset(100% 0 0 0); transform: none; } }
+.meta { position: absolute; right: var(--m); top: calc(var(--m) + 18px); font: 600 18px var(--titulo); letter-spacing: 0.1em; color: var(--tinta-2); display: flex; align-items: center; gap: 12px; z-index: 5; font-variant-numeric: tabular-nums; }
+.meta i { width: 12px; height: 12px; background: var(--rojo); display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .credito.visible, .gt.pulso::before, .gt.pulso::after, .en-vivo i, .cintillo .pista-c { animation: none; }
+  .credito.visible { opacity: 1; }
+}

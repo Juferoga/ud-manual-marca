@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Control de transmisión · UD</title>
+  <!-- Panel para cambiar en vivo las escenas abiertas (crédito, cintillo, títulos, cuenta regresiva).
+       En OBS: Docks → Docks de navegador personalizados → esta URL. Comparte el almacenamiento con las fuentes de
+       navegador de OBS, así que los cambios llegan a las escenas al instante. También sirve en una pestaña del
+       navegador para controlar escenas abiertas en el mismo navegador. -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --rojo: #E4032E; --borde: #d9d9d9; color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px; font: 14px Lato, system-ui, sans-serif; background: #111; color: #eee; }
+    h1 { font: 800 15px Montserrat, sans-serif; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; letter-spacing: .04em; }
+    h1 i { width: 10px; height: 10px; background: var(--rojo); display: block; }
+    fieldset { border: 1px solid #333; padding: 10px 12px 12px; margin: 0 0 12px; display: grid; gap: 8px; }
+    legend { font: 700 11px Montserrat, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #aaa; padding: 0 6px; }
+    label { display: grid; gap: 4px; font: 600 11px Montserrat, sans-serif; color: #bbb; text-transform: uppercase; letter-spacing: .04em; }
+    input, select, textarea { font: 14px Lato, sans-serif; padding: 7px 9px; border: 1px solid #3a3a3a; border-radius: 4px; background: #1b1b1b; color: #fff; width: 100%; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button { font: 700 13px Montserrat, sans-serif; border: 0; border-radius: 4px; padding: 9px 10px; cursor: pointer; background: var(--rojo); color: #fff; }
+    button.sec { background: #2a2a2a; color: #eee; }
+    .estado { font-size: 12px; color: #8a8a8a; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1><i></i>CONTROL DE TRANSMISIÓN</h1>
+
+  <fieldset>
+    <legend>Estilo de las escenas</legend>
+    <select id="estilo">
+      <option value="glitch">Glitch</option>
+      <option value="glitch-claro">Glitch claro</option>
+      <option value="serio">Serio</option>
+    </select>
+  </fieldset>
+
+  <fieldset>
+    <legend>Crédito (tercio inferior)</legend>
+    <label>Nombre <input id="nombre" /></label>
+    <label>Cargo o rol <input id="cargo" /></label>
+    <label>Color del nombre
+      <select id="color">
+        <option value="#E4032E">Rojo</option><option value="#000000">Negro</option><option value="#1291C0">Azul</option>
+        <option value="#00A859">Verde</option><option value="#7F0087">Morado</option><option value="#FFDF05">Amarillo</option>
+      </select>
+    </label>
+    <div class="fila"><button id="mostrar">Mostrar</button><button id="ocultar" class="sec">Ocultar</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Títulos</legend>
+    <label>Antetítulo <input id="antetitulo" /></label>
+    <label>Título del evento <input id="titulo" /></label>
+    <label>Subtítulo <input id="subtitulo" /></label>
+    <label>Pie (en mayúsculas) <input id="pie" /></label>
+    <button id="titulos">Actualizar títulos</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Cuenta regresiva</legend>
+    <div class="fila">
+      <label>Minutos <input id="minutos" type="number" min="0" value="5" /></label>
+      <label>o a la hora <input id="hora" type="time" /></label>
+    </div>
+    <div class="fila"><button id="iniciar">Iniciar</button><button id="detener" class="sec">Quitar</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Cintillo</legend>
+    <label>Mensajes (uno por línea) <textarea id="mensajes" rows="4"></textarea></label>
+    <button id="cintillo">Actualizar cintillo</button>
+  </fieldset>
+  <p class="estado" id="estado">Listo.</p>
+
+  <script type="module">
+    const CANAL = "ud-transmision";
+    const canal = "BroadcastChannel" in window ? new BroadcastChannel(CANAL) : null;
+    const $ = (id) => document.getElementById(id);
+    let estado = {};
+    try { estado = JSON.parse(localStorage.getItem(CANAL) || "{}"); } catch (e) {}
+    const valores = { estilo: "glitch", nombre: "Nombre Apellido", cargo: "Cargo o rol", color: "#E4032E", antetitulo: "Transmisión",
+      titulo: "Título del evento", subtitulo: "Universidad Distrital Francisco José de Caldas",
+      pie: "MAESTRÍA EN CIENCIAS DE LA INFORMACIÓN Y LAS COMUNICACIONES",
+      mensajes: "Bienvenidos a la transmisión|Síganos en las redes de la Universidad|www.udistrital.edu.co", ...estado };
+    for (const k of ["estilo", "nombre", "cargo", "color", "antetitulo", "titulo", "subtitulo", "pie"]) $(k).value = valores[k];
+    $("mensajes").value = String(valores.mensajes).split("|").join("\n");
+
+    function enviar(cambio, texto) {
+      estado = { ...estado, ...cambio };
+      localStorage.setItem(CANAL, JSON.stringify(estado)); // también dispara «storage» en las otras páginas
+      canal?.postMessage(cambio);
+      $("estado").textContent = `${texto} · ${new Date().toLocaleTimeString()}`;
+    }
+    $("estilo").onchange = () => enviar({ estilo: $("estilo").value }, "Estilo cambiado (las escenas se recargan)");
+    $("mostrar").onclick = () => enviar({ nombre: $("nombre").value, cargo: $("cargo").value, color: $("color").value, creditoVisible: true, t: Date.now() }, "Crédito mostrado");
+    $("ocultar").onclick = () => enviar({ creditoVisible: false, t: Date.now() }, "Crédito oculto");
+    $("titulos").onclick = () => enviar({ antetitulo: $("antetitulo").value, titulo: $("titulo").value, subtitulo: $("subtitulo").value, pie: $("pie").value }, "Títulos actualizados");
+    $("iniciar").onclick = () => {
+      let hasta;
+      if ($("hora").value) { const [h, m] = $("hora").value.split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); hasta = d.getTime(); }
+      else hasta = Date.now() + +$("minutos").value * 60000;
+      enviar({ cuentaHasta: hasta }, "Cuenta regresiva iniciada");
+    };
+    $("detener").onclick = () => enviar({ cuentaHasta: 0 }, "Cuenta regresiva quitada");
+    $("cintillo").onclick = () => enviar({ mensajes: $("mensajes").value.split("\n").map((x) => x.trim()).filter(Boolean).join("|") }, "Cintillo actualizado");
+  </script>
+</body>
+</html>

@@ -1,16 +1,22 @@
-// Fondo del lienzo para el estilo glitch (glitch.html). Misma interfaz que fondo.js:
+// Fondo glitch: lienzo animado para la presentación glitch (glitch.html) y las escenas de transmisión.
+// Misma interfaz que el fondo de la plantilla web (fondo.js):
 //
 //   const fondo = iniciarFondo(canvas, caja);   // caja = { x0, x1, y0, y1 } que encierra todos los marcos
 //   fondo.camara({ x, y, z, r });               // en cada cuadro mientras la cámara se mueve
 //   fondo.tema(oscuro);                         // true con el tema oscuro
+//   fondo.audio(fuente);                        // opcional: { nivel(): 0-1 } (microfono.js) sube la interferencia
 //
 // Todo vive en coordenadas del lienzo (se acerca, se aleja y gira con la cámara):
 // - la retícula de 100 unidades, la misma que llevan los marcos;
 // - una «niebla» de semitono: puntos cuyo tamaño sigue un ruido que se desplaza despacio;
 // - bloques rojos, negros (blancos en oscuro) y marcos de línea que aparecen y se apagan en celdas de la retícula,
 //   como los del retrato del Sabio, y datos sueltos de sincronización;
-// - interferencia: cortes horizontales desplazados, más fuertes mientras la cámara vuela.
+// - el recorrido de Caldas (Popayán 1768 → Quito 1802 → Santafé 1805) con coordenadas reales, como nodos sobre la
+//   retícula unidos por una línea roja punteada que recorre un pulso (opción lugares, por defecto activa);
+// - interferencia: cortes horizontales desplazados, más fuertes mientras la cámara vuela o mientras se habla.
 // A 30 fps como máximo; se detiene con la pestaña oculta y con prefers-reduced-motion queda quieto.
+
+import { LUGARES, RECORRIDO, coordenadas } from "./caldas.js";
 
 const ROJO = "#E4032E";
 const CELDA = 100;
@@ -32,13 +38,27 @@ function ruido(semilla = 7) {
   };
 }
 
-export function iniciarFondo(canvas, caja, { animado = true } = {}) {
+export function iniciarFondo(canvas, caja, { animado = true, lugares = true, cajaMapa = null, escalaTexto = 1 } = {}) {
   const cx = canvas.getContext("2d");
   const quieto = !animado || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const n2 = ruido(11);
   let cam = { x: (caja.x0 + caja.x1) / 2, y: (caja.y0 + caja.y1) / 2, z: 0.1, r: 0 };
   let oscuro = true, dpr = 1, energia = 0, t = 0;
-  let bloques = [], datos = [], cortes = [];
+  let bloques = [], datos = [], cortes = [], fuente = null;
+
+  // Recorrido de Caldas proyectado en el lienzo: el mapa ocupa el 70 % del alto de la caja, centrado
+  // (equirectangular; cerca del ecuador basta).
+  const geo = LUGARES.reduce((g, l) => ({ lat0: Math.min(g.lat0, l.lat), lat1: Math.max(g.lat1, l.lat), lon0: Math.min(g.lon0, l.lon), lon1: Math.max(g.lon1, l.lon) }), { lat0: 90, lat1: -90, lon0: 180, lon1: -180 });
+  // cajaMapa (opcional) ubica el mapa en otra zona del lienzo, por ejemplo a un lado del título.
+  const cm = cajaMapa || { x0: caja.x0, y0: caja.y0 + (caja.y1 - caja.y0) * 0.15, x1: caja.x1, y1: caja.y1 - (caja.y1 - caja.y0) * 0.15 };
+  const escala = Math.min((cm.y1 - cm.y0) / (geo.lat1 - geo.lat0), (cm.x1 - cm.x0) / (geo.lon1 - geo.lon0));
+  const cxm = (cm.x0 + cm.x1) / 2, cym = (cm.y0 + cm.y1) / 2;
+  const nodos = Object.fromEntries(LUGARES.map((l) => [l.id, {
+    ...l,
+    x: cxm + (l.lon - (geo.lon0 + geo.lon1) / 2) * escala,
+    y: cym - (l.lat - (geo.lat0 + geo.lat1) / 2) * escala,
+  }]));
+  const ruta = RECORRIDO.map((id) => nodos[id]);
 
   function tamano() {
     dpr = Math.min(devicePixelRatio || 1, 1.5);
@@ -109,6 +129,36 @@ export function iniciarFondo(canvas, caja, { animado = true } = {}) {
       }
     }
 
+    // Recorrido de Caldas: línea punteada, pulso que la recorre y nodos.
+    if (lugares) {
+      const lw = 2 / z * dpr;
+      cx.strokeStyle = ROJO; cx.lineWidth = lw; cx.globalAlpha = 0.55;
+      cx.setLineDash([10 / z * dpr, 8 / z * dpr]);
+      cx.beginPath();
+      ruta.forEach((n, i) => (i ? cx.lineTo(n.x, n.y) : cx.moveTo(n.x, n.y)));
+      cx.stroke();
+      cx.setLineDash([]);
+      // Pulso: recorre la ruta en 9 s y vuelve a empezar.
+      const tramos = ruta.slice(1).map((n, i) => Math.hypot(n.x - ruta[i].x, n.y - ruta[i].y));
+      let d = ((t % 9) / 9) * tramos.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < tramos.length; i++) {
+        if (d <= tramos[i]) {
+          const a = ruta[i], b = ruta[i + 1], f = d / tramos[i];
+          const s = 10 / z * dpr;
+          cx.globalAlpha = 0.9; cx.fillStyle = ROJO;
+          cx.fillRect(a.x + (b.x - a.x) * f - s, a.y + (b.y - a.y) * f - s, s * 2, s * 2);
+          break;
+        }
+        d -= tramos[i];
+      }
+      for (const n of ruta) {
+        const s = 22;
+        cx.globalAlpha = 0.85; cx.fillStyle = ROJO; cx.fillRect(n.x - s / 2, n.y - s / 2, s, s);
+        cx.globalAlpha = 0.5; cx.strokeStyle = `rgb(${tinta})`; cx.lineWidth = lw; cx.strokeRect(n.x - s * 1.6, n.y - s * 1.6, s * 3.2, s * 3.2);
+      }
+      cx.globalAlpha = 1;
+    }
+
     // Bloques
     for (const b of bloques) {
       const edad = (t - b.nace) / b.vida;
@@ -136,6 +186,21 @@ export function iniciarFondo(canvas, caja, { animado = true } = {}) {
       cx.fillText(d.texto.slice(0, n), X, Y);
     }
 
+    if (lugares) {
+      for (const n of ruta) {
+        const k = escalaTexto * dpr;
+        const X = m[0] * n.x + m[2] * n.y + m[4] + 22 * k, Y = m[1] * n.x + m[3] * n.y + m[5];
+        cx.font = `700 ${12 * k}px Montserrat, system-ui, sans-serif`;
+        cx.fillStyle = `rgba(${tinta},0.8)`;
+        cx.fillText(`${n.nombre} · ${n.anio}`, X, Y - 2 * k);
+        cx.font = `600 ${10 * k}px Montserrat, system-ui, sans-serif`;
+        cx.fillStyle = `rgba(${tinta},0.5)`;
+        cx.fillText(coordenadas(n), X, Y + 12 * k);
+        cx.fillStyle = ROJO;
+        cx.fillText(n.nota, X, Y + 25 * k);
+      }
+    }
+
     // Interferencia: franjas de pantalla copiadas con un desplazamiento horizontal.
     for (const c of cortes) {
       const y = c.y * H, hh = c.h * H;
@@ -153,6 +218,7 @@ export function iniciarFondo(canvas, caja, { animado = true } = {}) {
     previo = ultimo = ahora;
     t += dt;
     energia = Math.max(0, energia - dt * 1.6);
+    if (fuente) energia = Math.max(energia, fuente.nivel() * 0.9); // la voz también sube la interferencia
     // Población de bloques y datos: más mientras la cámara vuela.
     bloques = bloques.filter((b) => t - b.nace < b.vida);
     const meta = 14 + Math.round(energia * 30);
@@ -197,5 +263,6 @@ export function iniciarFondo(canvas, caja, { animado = true } = {}) {
       pintar(); // al ritmo de la cámara, para que el fondo no se quede atrás de los marcos
     },
     tema(o) { oscuro = o; pintar(); },
+    audio(f) { fuente = f; },
   };
 }

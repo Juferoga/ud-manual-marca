@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transmisión en OBS · Manual de marca UD</title>
+  <link rel="icon" href="../marca-digital/svg/ud-color.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --rojo: #E4032E; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 Lato, system-ui, sans-serif; background: #0b0b0b; color: #eee; }
+    header { padding: 28px 40px 10px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    header img { height: 40px; }
+    h1 { font: 900 30px Montserrat, sans-serif; margin: 0; }
+    .intro { padding: 0 40px; max-width: 980px; color: #bbb; }
+    .barra { padding: 10px 40px 4px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .barra label { font: 700 12px Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #999; }
+    select, input { font: 15px Lato, sans-serif; padding: 7px 10px; border: 1px solid #333; background: #161616; color: #fff; border-radius: 4px; }
+    a { color: #ff5c78; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 22px; padding: 18px 40px 40px; }
+    .tarjeta { background: #141414; border: 1px solid #262626; }
+    .vista { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: repeating-conic-gradient(#2a2a2a 0 25%, #1f1f1f 0 50%) 0 0 / 24px 24px; }
+    .vista iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .info { padding: 12px 14px 14px; display: grid; gap: 6px; }
+    .info b { font: 800 17px Montserrat, sans-serif; }
+    .info p { margin: 0; color: #aaa; font-size: 14px; }
+    .info code { font-size: 12px; color: #ddd; background: #0c0c0c; padding: 6px 8px; display: block; overflow-x: auto; white-space: nowrap; }
+    .info button { justify-self: start; font: 700 13px Montserrat, sans-serif; border: 0; background: var(--rojo); color: #fff; padding: 7px 12px; cursor: pointer; border-radius: 4px; }
+    ol { color: #bbb; padding-left: 22px; }
+    section.obs { padding: 0 40px 50px; max-width: 980px; }
+    h2 { font: 800 22px Montserrat, sans-serif; }
+  </style>
+</head>
+<body>
+  <header><img src="../marca-digital/svg/ud-ingenieria-negativo.svg" alt="UD Facultad de Ingeniería" /><h1>Transmisión en OBS</h1></header>
+  <p class="intro">Escenas de 1920 × 1080 para OBS Studio con la marca U. Distrital, en tres estilos. Cada escena es una
+    <b>fuente de navegador</b>: se copia su URL en OBS. Las superpuestas (marco, crédito, presentador, cintillo) tienen fondo
+    transparente y van encima de la cámara o de la pantalla. Se controlan en vivo con el <a href="control.html">panel de control</a>.</p>
+  <div class="barra">
+    <label>Estilo</label>
+    <select id="estilo"><option value="glitch">Glitch</option><option value="glitch-claro">Glitch claro</option><option value="serio">Serio</option></select>
+    <label>Título</label><input id="titulo" value="Título del evento" size="28" />
+    <a href="control.html" target="_blank">Abrir el panel de control ↗</a>
+  </div>
+  <div class="rejilla" id="rejilla"></div>
+
+  <section class="obs">
+    <h2>Montarlo en OBS</h2>
+    <ol>
+      <li>En cada escena de OBS: <b>Fuentes → + → Navegador</b>. Pegue la URL, ancho <b>1920</b>, alto <b>1080</b>, y marque
+        <i>Actualizar el navegador cuando la escena se active</i>.</li>
+      <li>Escenas sugeridas: <b>Inicio</b> (escena inicio), <b>En vivo</b> (cámara + marco + crédito + cintillo),
+        <b>Presentación</b> (pantalla y cámara debajo de la escena presentador), <b>Pausa</b> y <b>Cierre</b>.</li>
+      <li>Presentador: ponga la captura de pantalla en <b>x 500, y 150, 1350 × 760</b> y la cámara en <b>x 70, y 560,
+        380 × 214</b>, debajo de la fuente de navegador.</li>
+      <li>Panel de control: <b>Docks → Docks de navegador personalizados</b>, con la URL de <code>control.html</code>. Desde ahí
+        cambia el crédito, los títulos, la cuenta regresiva y el cintillo sin tocar las fuentes.</li>
+      <li>El crédito entra cada vez que se hace visible la fuente (ojo de OBS) o con <b>Mostrar</b> en el panel.</li>
+    </ol>
+    <p>La guía pide la marca arriba a la izquierda durante toda la transmisión, márgenes de 70 px y créditos con el nombre
+      en un recuadro de color sobre el cargo en blanco, con entrada progresiva y sin animación de salida: las escenas ya lo
+      cumplen. Con aliados externos, siga las reglas de cobranding de la guía. Todo video publicado en canales oficiales
+      cierra con la cortinilla institucional, que entrega el Grupo de Comunicaciones.</p>
+  </section>
+
+  <script type="module">
+    const ESCENAS = [
+      ["inicio", "Inicio", "Empezamos pronto, con cuenta regresiva (cuenta=minutos u hora=HH:MM).", "&cuenta=5"],
+      ["pausa", "Pausa", "Volvemos en un momento.", "&cuenta=10"],
+      ["cierre", "Cierre", "Gracias, con la versión estándar de la marca.", ""],
+      ["marco", "Marco en vivo", "Superpuesta: marca arriba a la izquierda y «EN VIVO».", ""],
+      ["credito", "Crédito", "Superpuesta: nombre y cargo en el tercio inferior.", "&nombre=Nombre%20Apellido&cargo=Cargo%20o%20rol"],
+      ["presentador", "Presentador", "Superpuesta con huecos para la pantalla y la cámara.", "&nombre=Nombre%20Apellido&cargo=Ponente"],
+      ["cintillo", "Cintillo", "Superpuesta: mensajes que desfilan abajo.", ""],
+    ];
+    const base = new URL("escena.html", location.href).href;
+    const rejilla = document.getElementById("rejilla");
+    function pintar() {
+      const estilo = document.getElementById("estilo").value, titulo = encodeURIComponent(document.getElementById("titulo").value);
+      rejilla.innerHTML = "";
+      for (const [id, nombre, desc, extra] of ESCENAS) {
+        const url = `${base}?escena=${id}&estilo=${estilo}&titulo=${titulo}${extra}`;
+        const t = document.createElement("div");
+        t.className = "tarjeta";
+        t.innerHTML = `<div class="vista"><iframe src="${url}" loading="lazy" title="${nombre}"></iframe></div>
+          <div class="info"><b>${nombre}</b><p>${desc}</p><code>${url}</code><button>Copiar URL</button></div>`;
+        t.querySelector("button").onclick = (e) => { navigator.clipboard.writeText(url); e.target.textContent = "Copiada ✓"; setTimeout(() => (e.target.textContent = "Copiar URL"), 1500); };
+        rejilla.append(t);
+      }
+      escalar();
+    }
+    function escalar() {
+      for (const v of document.querySelectorAll(".vista")) v.querySelector("iframe").style.transform = `scale(${v.clientWidth / 1920})`;
+    }
+    addEventListener("resize", escalar);
+    document.getElementById("estilo").onchange = pintar;
+    document.getElementById("titulo").onchange = pintar;
+    pintar();
+  </script>
+</body>
+</html>

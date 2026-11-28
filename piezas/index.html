@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generador de piezas · Manual de marca UD</title>
+  <link rel="icon" href="../marca-digital/svg/ud-color.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --rojo: #E4032E; --borde: #dcdcdc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Lato, system-ui, sans-serif; background: #f2f2f2; color: #000; display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; }
+    aside { background: #fff; border-right: 1px solid var(--borde); padding: 22px 22px 40px; display: flex; flex-direction: column; gap: 14px; overflow: auto; max-height: 100vh; position: sticky; top: 0; }
+    aside header { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    aside header img { height: 34px; }
+    h1 { font: 800 20px Montserrat, sans-serif; margin: 0; }
+    label { display: grid; gap: 5px; font: 600 12px Montserrat, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #444; }
+    input, select, textarea { font: 15px Lato, sans-serif; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 6px; background: #fff; width: 100%; }
+    textarea { resize: vertical; min-height: 64px; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    button { font: 700 14px Montserrat, sans-serif; border: 0; border-radius: 6px; padding: 11px 12px; cursor: pointer; background: var(--rojo); color: #fff; }
+    button.sec { background: #111; }
+    button:disabled { opacity: .55; cursor: progress; }
+    .nota { font-size: 13px; color: #555; line-height: 1.45; margin: 4px 0 0; }
+    main { display: grid; place-items: center; padding: 32px; }
+    #lienzo { max-width: min(100%, 1100px); max-height: calc(100vh - 110px); box-shadow: 0 18px 50px -24px rgba(0,0,0,.45); background: #fff; }
+    .medida { font: 600 13px Montserrat, sans-serif; color: #666; margin-top: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <aside>
+    <header><img src="../marca-digital/svg/ud-color.svg" alt="UD" /><h1>Generador de piezas</h1></header>
+    <label>Formato <select id="formato"></select></label>
+    <div class="fila">
+      <label>Estilo
+        <select id="estilo">
+          <option value="glitch">Glitch</option>
+          <option value="glitch-claro">Glitch claro</option>
+          <option value="serio">Serio</option>
+        </select>
+      </label>
+      <label>Fondo (serio) <select id="fondo"></select></label>
+    </div>
+    <label>Antetítulo <input id="kicker" /></label>
+    <label>Título <textarea id="titulo"></textarea></label>
+    <label>Detalle (fecha, hora, lugar) <input id="detalle" /></label>
+    <label>Pie (programa o unidades, en mayúsculas) <input id="pie" /></label>
+    <div class="fila">
+      <label>Retrato del Sabio
+        <select id="retrato">
+          <option value="espinosa">Espinosa, c. 1836</option>
+          <option value="grabado1884">Grabado, 1884</option>
+          <option value="rodriguez">Grabado de Rodríguez</option>
+          <option value="sabio">El Sabio Caldas</option>
+          <option value="urdaneta">Urdaneta, 1880</option>
+          <option value="">Sin retrato</option>
+        </select>
+      </label>
+      <label>Marca
+        <select id="marca">
+          <option value="marcacion">UD Facultad de Ingeniería</option>
+          <option value="estandar">U. Distrital</option>
+        </select>
+      </label>
+    </div>
+    <label>Semilla (otra composición) <input id="semilla" type="number" /></label>
+    <div class="botones">
+      <button id="reproducir" class="sec">↻ Repetir</button>
+      <button id="png">Descargar PNG</button>
+      <button id="video" style="grid-column: 1 / -1">Grabar video WebM</button>
+    </div>
+    <p class="nota">Retrato y efectos: identidad complementaria del Sabio Caldas (Guía de imagen digital 2026, pp. 10-11), para
+      eventos, charlas y divulgación. La marca nunca se anima. Retratos en dominio público. Para dos o más unidades, use
+      «U. Distrital» y nombre las unidades en el pie.</p>
+  </aside>
+  <main>
+    <div>
+      <canvas id="lienzo"></canvas>
+      <p class="medida" id="medida"></p>
+    </div>
+  </main>
+  <script type="module">
+    import { crearPieza, FORMATOS, FONDOS_SERIOS } from "./pieza.js";
+    const $ = (id) => document.getElementById(id);
+    for (const [k, f] of Object.entries(FORMATOS)) $("formato").add(new Option(`${f.nombre} · ${f.w}×${f.h}`, k));
+    for (const [n, c] of Object.entries(FONDOS_SERIOS)) $("fondo").add(new Option(n, c));
+    const campos = ["formato", "estilo", "fondo", "kicker", "titulo", "detalle", "pie", "retrato", "marca", "semilla"];
+    // Parámetros iniciales desde la URL (?formato=intro&estilo=serio&titulo=...)
+    const q = new URLSearchParams(location.search);
+    const pieza = await crearPieza($("lienzo"), Object.fromEntries([...q].map(([k, v]) => [k, k === "semilla" ? +v : v])));
+    const o = pieza.opciones();
+    for (const c of campos) $(c).value = o[c];
+    const medida = () => { const f = FORMATOS[$("formato").value]; $("medida").textContent = `${f.nombre} · ${f.w} × ${f.h} px${f.video ? ` · ${f.video} s` : ""}`; };
+    medida();
+    let espera;
+    for (const c of campos) $(c).addEventListener("input", () => {
+      clearTimeout(espera);
+      espera = setTimeout(() => { pieza.configurar(Object.fromEntries(campos.map((k) => [k, k === "semilla" ? +$(k).value : $(k).value]))); medida(); }, 250);
+    });
+    const bajar = (href, nombre) => Object.assign(document.createElement("a"), { href, download: nombre }).click();
+    const nombre = () => `pieza-${$("formato").value}-${$("estilo").value}`;
+    $("reproducir").onclick = () => pieza.reproducir();
+    $("png").onclick = () => bajar(pieza.png(), `${nombre()}.png`);
+    $("video").onclick = async (e) => {
+      const b = e.target; b.disabled = true; b.textContent = "Grabando…";
+      const blob = await pieza.grabar();
+      bajar(URL.createObjectURL(blob), `${nombre()}.webm`);
+      b.disabled = false; b.textContent = "Grabar video WebM";
+    };
+  </script>
+</body>
+</html>

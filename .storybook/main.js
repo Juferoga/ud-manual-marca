@@ -14,6 +14,9 @@ export default {
     { from: "../storybook/.generado", to: "/" },
     { from: "../storybook/ejemplos", to: "/ejemplos" },
     { from: "../identidad-complementaria", to: "/identidad-complementaria" },
+    { from: "../marca-digital", to: "/marca-digital" },
+    { from: "../piezas", to: "/piezas" },
+    { from: "../transmision", to: "/transmision" },
   ],
   core: { disableTelemetry: true },
 };

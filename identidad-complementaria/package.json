@@ -1,0 +1,31 @@
+{
+  "name": "sabio-glitch",
+  "version": "0.1.0",
+  "description": "Identidad complementaria del Sabio Caldas (Universidad Distrital, guía de imagen digital 2026) en canvas: retrato en semitono animado, fondo glitch y reacción a la voz.",
+  "type": "module",
+  "main": "./sabio-glitch.js",
+  "exports": {
+    ".": "./sabio-glitch.js",
+    "./fondo": "./fondo-glitch.js",
+    "./microfono": "./microfono.js",
+    "./caldas": "./caldas.js",
+    "./retratos/*": "./retratos/*"
+  },
+  "files": [
+    "sabio-glitch.js",
+    "fondo-glitch.js",
+    "microfono.js",
+    "caldas.js",
+    "retratos/",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "keywords": ["universidad-distrital", "caldas", "canvas", "glitch", "halftone", "semitono"],
+  "homepage": "https://juferoga.github.io/ud-manual-marca/?path=/docs/identidad-complementaria-sabio-glitch--docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Juferoga/ud-manual-marca.git",
+    "directory": "identidad-complementaria"
+  },
+  "license": "GPL-2.0-only"
+}

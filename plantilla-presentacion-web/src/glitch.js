@@ -13,6 +13,7 @@
 // no hay animaciones: los textos aparecen completos y los retratos quedan quietos.
 import "./glitch.css";
 import { crearSabio, RETRATOS } from "./sabio/sabio-glitch.js";
+import { abrirMicrofono } from "./sabio/microfono.js";
 
 const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RUIDO = "█▓▒░<>/\\_=+#*01";
@@ -158,3 +159,41 @@ if (!reducido) {
   };
   setTimeout(latido, 3000);
 }
+
+// ---------- voz: botón «🎙 voz» o tecla M ----------
+// Con el micrófono abierto, los retratos y el fondo suben la interferencia con el volumen y los picos de voz
+// disparan ráfagas. El audio no se graba ni sale del navegador.
+const botonVoz = document.querySelector('[data-accion="voz"]');
+let mic = null;
+async function alternarVoz() {
+  const retratos = [
+    ...sabios.values(),
+    ...[...document.querySelectorAll('[data-modulo="sabio"]')].map((m) => m._sabio).filter(Boolean),
+  ];
+  if (mic) {
+    mic.cerrar();
+    mic = null;
+  } else {
+    try {
+      mic = await abrirMicrofono();
+    } catch (e) {
+      botonVoz?.setAttribute("title", "Sin permiso para el micrófono");
+      return;
+    }
+  }
+  for (const p of retratos) (await p).configurar({ audio: mic });
+  window.presentacion?.fondo?.audio?.(mic);
+  botonVoz?.classList.toggle("activa", !!mic);
+  if (mic) {
+    const medir = () => {
+      if (!mic) return botonVoz?.style.removeProperty("--nivel");
+      botonVoz?.style.setProperty("--nivel", mic.nivel().toFixed(3));
+      requestAnimationFrame(medir);
+    };
+    medir();
+  }
+}
+botonVoz?.addEventListener("click", alternarVoz);
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "m" || e.key === "M") && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.matches("input, textarea, select")) alternarVoz();
+});

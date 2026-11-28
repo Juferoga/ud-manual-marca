@@ -13,7 +13,9 @@ digital 2026*, con kit vectorial, plantillas LaTeX y de presentación web, y un 
 | [`mii-ud.pdf`](mii-ud.pdf) | Manual de Imagen Institucional (escudo) |
 | [`marca-digital/`](marca-digital/README.md) | Kit vectorial U. Distrital: SVG, PDF y PNG, y el generador de marcaciones |
 | `UD LOGOS/` | Escudo en todas sus versiones (AI, CDR, TIF, SVG, PNG) |
-| [`identidad-complementaria/`](identidad-complementaria/README.md) | El Sabio Caldas en semitono, animado en canvas (`sabio-glitch.js`), con retratos en dominio público |
+| [`identidad-complementaria/`](identidad-complementaria/README.md) | Librería `sabio-glitch`: el Sabio Caldas animado, fondo glitch, voz y datos de Caldas |
+| [`piezas/`](piezas/index.html) | Generador de piezas para redes, carteleras, banner e intro de video (PNG y WebM) |
+| [`transmision/`](transmision/README.md) | Escenas para OBS (inicio, pausa, cierre, marco, crédito, presentador, cintillo) y panel de control |
 | [`plantillas-latex/`](plantillas-latex/README.md) | Tema Beamer y estilo de informe, institucional y digital |
 | [`plantilla-presentacion-web/`](plantilla-presentacion-web/README.md) | Presentación web tipo Prezi (Vite + GSAP) |
 | `Membretes/`, `*.dot`, `*.pot` | Plantillas oficiales de Office |

@@ -1,4 +1,5 @@
 import { crearSabio, RETRATOS } from "../../identidad-complementaria/sabio-glitch.js";
+import { abrirMicrofono, microfonoAbierto } from "../../identidad-complementaria/microfono.js";
 import { html } from "../marca.js";
 
 // Storybook empaqueta el módulo: los retratos se sirven aparte en identidad-complementaria/retratos/.
@@ -14,6 +15,9 @@ let actual = null;
  *   bloques que saltan) y datos de Caldas que se escriben solos. Pase el puntero por el retrato.
  * - **sutil**: sincroniza y los bloques derivan despacio, sin ráfagas. Para fondos de presentación.
  * - **guia**: la composición quieta, como en la guía.
+ *
+ * Con **🎙 Reaccionar a la voz** el retrato sube la interferencia con el volumen y los picos de voz disparan ráfagas
+ * (el audio no se graba ni sale del navegador).
  *
  * Retratos antiguos en dominio público (créditos en `identidad-complementaria/retratos/CREDITOS.md`). Es un
  * **recurso gráfico**, no la marca: el logo U. Distrital y el escudo nunca se animan. Úselo en eventos, presentaciones
@@ -53,6 +57,7 @@ export default {
         <button class="ud-copiar" data-a="reiniciar">Repetir sincronización</button>
         <button class="ud-copiar" data-a="png">Descargar PNG</button>
         <button class="ud-copiar" data-a="video">Grabar video (6 s)</button>
+        <button class="ud-copiar" data-a="voz">🎙 Reaccionar a la voz</button>
       </div></div>`);
     const canvas = el.querySelector("canvas");
     const listo = crearSabio(canvas, {
@@ -63,6 +68,11 @@ export default {
       const accion = e.target.dataset?.a;
       if (!accion) return;
       const s = await listo;
+      if (accion === "voz") {
+        const mic = microfonoAbierto();
+        if (mic) { mic.cerrar(); s.configurar({ audio: null }); e.target.textContent = "🎙 Reaccionar a la voz"; }
+        else { s.configurar({ audio: await abrirMicrofono() }); e.target.textContent = "🎙 Escuchando… (clic para parar)"; }
+      }
       if (accion === "recomponer") s.recomponer();
       if (accion === "reiniciar") s.reiniciar();
       if (accion === "png") Object.assign(document.createElement("a"), { href: s.png(), download: `sabio-${a.retrato}.png` }).click();

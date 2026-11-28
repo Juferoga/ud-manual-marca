@@ -169,6 +169,14 @@
 :root[data-estilo="glitch"] .cierre-fuentes { left: auto; right: 80px; bottom: 26px; text-align: right; width: 560px; z-index: 2; }
 :root[data-estilo="glitch"] .cierre-lema { position: absolute; left: 80px; bottom: 40px; z-index: 2; font: italic 18px var(--sans); color: var(--g-texto-2); }
 
+/* Botón de voz: solo en el estilo glitch; activo, se llena de rojo con el volumen. */
+.boton-voz { display: none; }
+:root[data-estilo="glitch"] .boton-voz { display: inline-block; }
+:root[data-estilo="glitch"] #hud-top .boton-voz.activa {
+  color: #fff; border-color: var(--ud-rojo);
+  background: linear-gradient(90deg, var(--ud-rojo) calc(var(--nivel, 0) * 100%), var(--hud-bg) 0);
+}
+
 /* ---------- Efectos ---------- */
 /* Entrada del marco: cortes horizontales desplazados y eco rojo, solo en el contenido. */
 @keyframes glitch-entra {

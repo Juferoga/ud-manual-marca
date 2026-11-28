@@ -7,7 +7,7 @@
 import "./style.css";
 import gsap from "gsap";
 import { iniciarFondo } from "./fondo.js";
-import { iniciarFondo as iniciarFondoGlitch } from "./fondo-glitch.js";
+import { iniciarFondo as iniciarFondoGlitch } from "./sabio/fondo-glitch.js";
 import { modulos } from "./modulos.js";
 import datos from "./datos.json";
 
@@ -431,4 +431,4 @@ aplicar();
 setTimeout(() => ir(inicio), reducido ? 0 : 400);
 
 // Desde la consola: presentacion.ir("cifras"), presentacion.ir("pasos", 2).
-window.presentacion = { ir: (id, n = 0) => ir(porId(id), { pasoInicial: n }), siguiente, anterior, general: entrarGeneral, marcos: frames.map((f) => f.id) };
+window.presentacion = { ir: (id, n = 0) => ir(porId(id), { pasoInicial: n }), siguiente, anterior, general: entrarGeneral, marcos: frames.map((f) => f.id), fondo };

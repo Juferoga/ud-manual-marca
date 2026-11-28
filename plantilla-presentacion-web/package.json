@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sincronizar": "cp ../identidad-complementaria/sabio-glitch.js ../identidad-complementaria/fondo-glitch.js ../identidad-complementaria/caldas.js ../identidad-complementaria/microfono.js src/sabio/"
   },
   "devDependencies": {
     "vite": "^6.4.6"
