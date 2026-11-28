@@ -1,6 +1,6 @@
 {
   "name": "sabio-glitch",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Identidad complementaria del Sabio Caldas (Universidad Distrital, guía de imagen digital 2026) en canvas: retrato en semitono animado, fondo glitch y reacción a la voz.",
   "type": "module",
   "main": "./sabio-glitch.js",
@@ -21,7 +21,8 @@
     "hipsometro.js",
     "retratos/",
     "escenas/",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
   "keywords": [
