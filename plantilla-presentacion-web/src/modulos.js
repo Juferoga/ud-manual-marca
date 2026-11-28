@@ -51,8 +51,9 @@ const sabio = {
       modo: c.dataset.modo || "glitch",
       intensidad: +(c.dataset.intensidad || 0.6),
       celdas: +(c.dataset.celdas || 9),
-      // En el estilo glitch los marcos son negros: el retrato va sobre negro (trama blanca).
-      fondo: c.dataset.fondo || (document.documentElement.dataset.estilo === "glitch" ? "#000000" : "transparent"),
+      // En el estilo glitch con tema oscuro los marcos son negros: el retrato va sobre negro (trama blanca).
+      // glitch.js lo redibuja si cambia el tema.
+      fondo: c.dataset.fondo || (document.documentElement.dataset.estilo === "glitch" && document.documentElement.dataset.theme !== "light" ? "#000000" : "transparent"),
     }).then((s) => (s.dibujar(4000), s));
   },
   async entrar(el) { (await el._sabio)?.reiniciar(); },

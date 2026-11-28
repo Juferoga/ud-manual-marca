@@ -82,6 +82,9 @@ function sincronizar(marco) {
 }
 
 // ---------- retratos del Sabio (los marcos con data-modulo="sabio" ya los maneja src/modulos.js) ----------
+// El fondo sigue al tema: trama blanca sobre negro en oscuro, trama negra sobre el marco blanco en claro.
+const oscuro = () => document.documentElement.dataset.theme !== "light";
+const fondoSabio = (c) => c.dataset.fondo || (oscuro() ? "#000000" : "transparent");
 const sabios = new Map();
 for (const c of document.querySelectorAll("canvas.sabio")) {
   if (c.closest('[data-modulo="sabio"]')) continue;
@@ -92,13 +95,26 @@ for (const c of document.querySelectorAll("canvas.sabio")) {
     intensidad: +(c.dataset.intensidad || 0.6),
     celdas: +(c.dataset.celdas || 9),
     bloques: +(c.dataset.bloques || 14),
-    fondo: c.dataset.fondo || "#000000",
+    fondo: fondoSabio(c),
     datos: c.dataset.datos !== "no",
     hud: c.dataset.hud !== "no",
     semilla: +(c.dataset.semilla || 1816),
   }).then((s) => (s.dibujar(4000), s)));
 }
 const sabiosDe = (marco) => [...sabios.entries()].filter(([c]) => marco?.contains(c)).map(([, p]) => p);
+
+// Cambio de tema (botón ◐ o tecla T): se redibujan todos los retratos; el del marco activo vuelve a sincronizar.
+new MutationObserver(async () => {
+  const todos = [
+    ...[...sabios.entries()].map(([c, p]) => [c, p]),
+    ...[...document.querySelectorAll('[data-modulo="sabio"]')].filter((m) => m._sabio).map((m) => [m.querySelector("canvas.sabio"), m._sabio]),
+  ];
+  for (const [c, p] of todos) {
+    const s = await p;
+    await s.configurar({ fondo: fondoSabio(c) });
+    if (!c.closest(".frame")?.classList.contains("activo")) s.dibujar(4000);
+  }
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 // ---------- eventos del motor ----------
 const decodificables = (raiz) => raiz.querySelectorAll("h1, h2, h3, .kicker, .lead, .cap-num, .etq, .n, .autores span, .programa, .anio, .docente, .cifras span, .parada-agenda b, .linea-cap-etq");

@@ -32,7 +32,9 @@ recorrido. `glitch.html` es `data-marca="digital"` más `data-estilo="glitch"`, 
 - En los pasos, lo que aparece se decodifica y destella en rojo.
 
 `src/main.js` solo emite dos eventos para esto (`presentacion:marco` y `presentacion:paso`); la plantilla normal no
-cambia. Arranca en tema oscuro (guarda su preferencia aparte). La marcación y el logo U. Distrital están en capas
+cambia. Arranca en tema oscuro (marcos negros, retratos en trama blanca); con ◐ o la tecla `T` pasa al tema claro
+(marcos blancos, trama negra y marcación a color, como en la guía) y los retratos se redibujan. Guarda la preferencia
+aparte de la plantilla normal. La marcación y el logo U. Distrital están en capas
 separadas y nunca reciben efectos. Con `prefers-reduced-motion` no hay animaciones. Es para charlas, eventos y
 presentaciones divulgativas (la guía asigna ahí la identidad complementaria); para clases y sustentaciones formales,
 `index.html`.
