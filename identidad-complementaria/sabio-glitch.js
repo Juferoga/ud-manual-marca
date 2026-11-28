@@ -278,7 +278,7 @@ export async function crearSabio(canvas, opciones = {}) {
   }
 
   function cuadro(ahora, manual = false) {
-    const t = ahora - t0;
+    const t = Math.max(0, ahora - t0); // el reloj de rAF puede ir un poco detrás de performance.now()
     const fija = quieto();
     const dur = 1700; // sincronización inicial
     const sync = fija ? 1 : Math.min(1, t / dur);

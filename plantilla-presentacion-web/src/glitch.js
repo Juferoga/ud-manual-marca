@@ -35,7 +35,7 @@ export function decodificar(el, dur = 650) {
   const umbrales = nodos.map((n) => [...originales.get(n)].map(() => Math.random() * 0.85));
   const t0 = performance.now();
   const paso = (ahora) => {
-    const p = Math.min(1, (ahora - t0) / dur);
+    const p = Math.max(0, Math.min(1, (ahora - t0) / dur));
     nodos.forEach((n, i) => {
       const o = originales.get(n);
       n.nodeValue = p >= 1 ? o : [...o].map((c, j) => (c === " " || p > umbrales[i][j] ? c : RUIDO[(Math.random() * RUIDO.length) | 0])).join("");
@@ -74,7 +74,7 @@ function sincronizar(marco) {
   if (reducido) { s.textContent = "SINC 100 %"; return; }
   const t0 = performance.now();
   const f = (ahora) => {
-    const p = Math.min(1, (ahora - t0) / 1100);
+    const p = Math.max(0, Math.min(1, (ahora - t0) / 1100)); // el reloj de rAF puede ir un poco detrás de performance.now()
     s.textContent = `SINC ${String(Math.round(p * 100)).padStart(3, "0")} %`;
     if (p < 1) requestAnimationFrame(f);
   };

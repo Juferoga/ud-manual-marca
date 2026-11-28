@@ -7,6 +7,7 @@
 import "./style.css";
 import gsap from "gsap";
 import { iniciarFondo } from "./fondo.js";
+import { iniciarFondo as iniciarFondoGlitch } from "./fondo-glitch.js";
 import { modulos } from "./modulos.js";
 import datos from "./datos.json";
 
@@ -62,7 +63,8 @@ function cajaMarcos() {
 
 // ---------- cámara ----------
 const cam = { x: 0, y: 0, z: 1, r: 0 };
-const fondo = iniciarFondo(document.getElementById("fondo"), cajaMarcos());
+// El estilo glitch tiene su propio fondo (retícula, niebla de semitono, bloques e interferencia).
+const fondo = (document.documentElement.dataset.estilo === "glitch" ? iniciarFondoGlitch : iniciarFondo)(document.getElementById("fondo"), cajaMarcos());
 
 function vista() {
   return { w: innerWidth, h: innerHeight - 120 }; // espacio para las barras del HUD
