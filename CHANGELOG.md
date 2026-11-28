@@ -8,6 +8,8 @@ npm `sabio-glitch` (carpeta `identidad-complementaria/`) se indican con su etiqu
 ## [Sin publicar]
 
 ### Agregado
+- El paquete `sabio-glitch` incluye el texto de la licencia (`identidad-complementaria/LICENSE`) desde la próxima
+  versión.
 - Publicación automática de `sabio-glitch` en npm con Trusted Publishing al subir una etiqueta `sabio-glitch-v*`
   (`.github/workflows/npm.yml`), sin tokens ni 2FA en el flujo.
 - `AGENTS.md` (guía para agentes y personas: mapa, comandos, reglas de marca, convenciones, trampas) y este changelog.
@@ -15,6 +17,10 @@ npm `sabio-glitch` (carpeta `identidad-complementaria/`) se indican con su etiqu
   (OFL) y las imágenes (dominio público) conservan la suya.
 
 ## 2026-11-28
+
+### Publicado
+- **`sabio-glitch` 0.2.0 en npm** ([npmjs.com/package/sabio-glitch](https://www.npmjs.com/package/sabio-glitch)):
+  `npm install sabio-glitch`. Primera publicación, hecha a mano con passkey.
 
 ### Documentación
 - README de `sabio-glitch` listo para npm, con el hipsómetro y las escenas.

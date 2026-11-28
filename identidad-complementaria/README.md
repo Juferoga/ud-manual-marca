@@ -108,7 +108,7 @@ python3 herramientas/exportar_png.py sabio.png 'retrato=rodriguez&fondo=%2300000
 
 ## Publicar una versión nueva
 
-La 0.2.0 se publicó a mano (`npm publish --access public`, con la passkey). Las siguientes salen solas con GitHub
+La 0.2.0 se publicó a mano el 2026-11-28 (`npm publish --access public`, con la passkey). Las siguientes salen solas con GitHub
 Actions (`.github/workflows/npm.yml`, Trusted Publishing: sin tokens):
 
 1. Subir `version` en `package.json` y hacer commit.
