@@ -105,7 +105,11 @@ function fondoGlitch(cajaMapa, lugares = true) {
   c.style.cssText = "position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:0";
   raiz.prepend(c);
   // Cámara fija: una unidad del lienzo = un píxel de la escena de 1920 × 1080.
-  fondo = iniciarFondo(c, { x0: 0, x1: 1920, y0: 0, y1: 1080 }, { cajaMapa, lugares, escalaTexto: 1.7 * Math.min(innerWidth / 1920, innerHeight / 1080) });
+  // Fondo suave para que el texto se lea: puntos redondos, pocos bloques y menos opacidad (más en el claro).
+  fondo = iniciarFondo(c, { x0: 0, x1: 1920, y0: 0, y1: 1080 }, {
+    cajaMapa, lugares, escalaTexto: 1.7 * Math.min(innerWidth / 1920, innerHeight / 1080),
+    opacidad: claro() ? 0.35 : 0.75, puntos: "circulo", bloques: claro() ? 5 : 8,
+  });
   fondo.tema(!claro());
   const cam = () => fondo.camara({ x: 960, y: 540, z: Math.min(innerWidth / 1920, innerHeight / 1080), r: 0 });
   addEventListener("resize", cam);

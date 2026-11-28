@@ -38,13 +38,15 @@ function ruido(semilla = 7) {
   };
 }
 
-export function iniciarFondo(canvas, caja, { animado = true, lugares = true, cajaMapa = null, escalaTexto = 1 } = {}) {
+// Opciones de suavidad (para que el texto encima se lea): opacidad (0-1, multiplica todo el fondo), puntos
+// ("cuadro" o "circulo") y bloques (cuántos bloques en reposo).
+export function iniciarFondo(canvas, caja, { animado = true, lugares = true, cajaMapa = null, escalaTexto = 1, opacidad = 1, puntos = "cuadro", bloques: nBloques = 14 } = {}) {
   const cx = canvas.getContext("2d");
   const quieto = !animado || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const n2 = ruido(11);
   let cam = { x: (caja.x0 + caja.x1) / 2, y: (caja.y0 + caja.y1) / 2, z: 0.1, r: 0 };
   let oscuro = true, dpr = 1, energia = 0, t = 0;
-  let bloques = [], datos = [], cortes = [], fuente = null;
+  let bloques = [], datos = [], cortes = [], fuente = null, primera = true;
 
   // Recorrido de Caldas proyectado en el lienzo: el mapa ocupa el 70 % del alto de la caja, centrado
   // (equirectangular; cerca del ecuador basta).
@@ -108,7 +110,7 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
     // Retícula (se aclara con poco zoom para no pasar de ~24 px entre líneas).
     let paso = CELDA;
     while (paso * z < 24 * dpr) paso *= 2;
-    cx.strokeStyle = `rgba(${tinta},${oscuro ? 0.06 : 0.07})`;
+    cx.strokeStyle = `rgba(${tinta},${(oscuro ? 0.06 : 0.07) * (0.5 + 0.5 * opacidad)})`;
     cx.lineWidth = 1 / z * dpr;
     cx.beginPath();
     for (let x = Math.floor((v.x0 - margen) / paso) * paso; x <= v.x1 + margen; x += paso) { cx.moveTo(x, v.y0 - margen); cx.lineTo(x, v.y1 + margen); }
@@ -118,16 +120,19 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
     // Niebla de semitono: puntos en una rejilla del lienzo; el tamaño sigue un ruido que se desplaza.
     let p = 36;
     while (p * z < 7 * dpr) p *= 2;
-    cx.fillStyle = `rgba(${tinta},${oscuro ? 0.13 : 0.12})`;
+    cx.fillStyle = `rgba(${tinta},${(oscuro ? 0.13 : 0.12) * opacidad})`;
     const deriva = t * 0.04;
+    if (puntos === "circulo") cx.beginPath();
     for (let x = Math.floor(v.x0 / p) * p; x <= v.x1 + p; x += p) {
       for (let y = Math.floor(v.y0 / p) * p; y <= v.y1 + p; y += p) {
         const d = n2(x / 900 + deriva, y / 900 - deriva * 0.6) * 1.6 - 0.75;
         if (d <= 0) continue;
         const r = Math.min(p * 0.42, d * p * 0.5);
-        cx.fillRect(x - r, y - r, r * 2, r * 2);
+        if (puntos === "circulo") { cx.moveTo(x + r, y); cx.arc(x, y, r, 0, Math.PI * 2); }
+        else cx.fillRect(x - r, y - r, r * 2, r * 2);
       }
     }
+    if (puntos === "circulo") cx.fill();
 
     // Recorrido de Caldas: línea punteada, pulso que la recorre y nodos.
     if (lugares) {
@@ -166,7 +171,7 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
       if (b.parpadeo && ((t * 12) | 0) % 3 === 0) continue;
       const a = edad < 0.12 ? edad / 0.12 : edad > 0.85 ? (1 - edad) / 0.15 : 1;
       const x = b.c * CELDA, y = b.f * CELDA, w = b.w * CELDA, h = b.h * CELDA;
-      cx.globalAlpha = Math.round(a * 4) / 4 * (oscuro ? 0.55 : 0.5); // aparece en escalones, no en fundido
+      cx.globalAlpha = Math.round(a * 4) / 4 * (oscuro ? 0.55 : 0.5) * opacidad; // aparece en escalones, no en fundido
       if (b.tipo === "rojo" || b.tipo === "barra") { cx.fillStyle = ROJO; cx.fillRect(x, y, w, h); }
       else if (b.tipo === "tinta") { cx.fillStyle = `rgb(${tinta})`; cx.globalAlpha *= 0.5; cx.fillRect(x, y, w, h); }
       else { cx.strokeStyle = b.tipo === "marco-rojo" ? ROJO : `rgb(${tinta})`; cx.lineWidth = 2 / z * dpr; cx.strokeRect(x, y, w, h); }
@@ -204,8 +209,8 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
     // Interferencia: franjas de pantalla copiadas con un desplazamiento horizontal.
     for (const c of cortes) {
       const y = c.y * H, hh = c.h * H;
-      cx.drawImage(canvas, 0, y, W, hh, c.dx * dpr, y, W, hh);
-      cx.fillStyle = c.rojo ? "rgba(228,3,46,0.25)" : `rgba(${tinta},0.05)`;
+      cx.drawImage(canvas, 0, y, W, hh, c.dx * dpr * (0.4 + 0.6 * opacidad), y, W, hh);
+      cx.fillStyle = c.rojo ? `rgba(228,3,46,${0.25 * opacidad})` : `rgba(${tinta},${0.05 * opacidad})`;
       cx.fillRect(0, y, W, Math.max(1, hh * 0.08));
     }
   }
@@ -221,7 +226,7 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
     if (fuente) energia = Math.max(energia, fuente.nivel() * 0.9); // la voz también sube la interferencia
     // Población de bloques y datos: más mientras la cámara vuela.
     bloques = bloques.filter((b) => t - b.nace < b.vida);
-    const meta = 14 + Math.round(energia * 30);
+    const meta = nBloques + Math.round(energia * nBloques * 2);
     while (bloques.length < meta) bloques.push(nuevoBloque());
     datos = datos.filter((d) => t - d.nace < d.vida);
     if (datos.length < 4 && Math.random() < 0.05 + energia * 0.2) {
@@ -256,9 +261,12 @@ export function iniciarFondo(canvas, caja, { animado = true, lugares = true, caj
 
   return {
     camara(c) {
-      // La velocidad de la cámara (en pantalla) alimenta la interferencia.
-      const mov = Math.hypot((c.x - cam.x) * c.z, (c.y - cam.y) * c.z) + Math.abs(Math.log((c.z || 1) / (cam.z || 1))) * 400;
-      energia = Math.min(1, energia + mov / 900);
+      // La velocidad de la cámara (en pantalla) alimenta la interferencia. La primera llamada solo ubica la cámara.
+      if (primera) primera = false;
+      else {
+        const mov = Math.hypot((c.x - cam.x) * c.z, (c.y - cam.y) * c.z) + Math.abs(Math.log((c.z || 1) / (cam.z || 1))) * 400;
+        energia = Math.min(1, energia + mov / 900);
+      }
       cam = { ...c };
       pintar(); // al ritmo de la cámara, para que el fondo no se quede atrás de los marcos
     },

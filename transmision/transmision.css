@@ -20,6 +20,14 @@ body { font-family: var(--texto); -webkit-font-smoothing: antialiased; }
 /* El fondo va dentro de la escena (no en body): así los huecos del presentador quedan transparentes. */
 .escena.con-fondo { background: var(--fondo); }
 
+/* Glitch claro: un velo blanco suave detrás del texto y fondo limpio detrás del retrato, para que se lea. */
+.escena[data-estilo="glitch-claro"] .bloque::before {
+  content: ""; position: absolute; inset: -90px -160px -90px -120px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 70% 65% at 35% 50%, rgba(255, 255, 255, 0.94) 45%, rgba(255, 255, 255, 0) 100%);
+}
+.escena[data-estilo="glitch-claro"] canvas.sabio { background: #fff; box-shadow: 0 0 60px 40px #fff; }
+.escena[data-estilo="glitch-claro"] .barra-presentador { background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(255,255,255,0) 80%); padding: 10px 0; }
+
 /* Marca: siempre arriba a la izquierda, sin efectos. */
 .marca { position: absolute; left: var(--m); top: var(--m); height: 64px; z-index: 5; }
 .marca.grande { height: 84px; }
